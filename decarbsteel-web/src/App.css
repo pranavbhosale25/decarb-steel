@@ -1,0 +1,1276 @@
+/* decarbSTEEL — single-page input layout */
+
+.app {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* --- Header bar --------------------------------------------------------- */
+.app__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+}
+
+.app__title {
+  font-family: var(--heading);
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--text-h);
+  letter-spacing: -0.3px;
+}
+
+.app__brand {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.app__tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.app__tab {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.app__tab:hover {
+  background: var(--code-bg);
+  color: var(--text-h);
+}
+
+.app__tab--active {
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.app__header-actions,
+.scenario-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.app__process-btn,
+.app__view-btn {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  padding: 8px 16px;
+  transition: background 0.15s ease;
+}
+
+.app__process-btn:hover,
+.app__view-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* --- Main --------------------------------------------------------------- */
+.app__main {
+  padding: 20px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* --- About -------------------------------------------------------------- */
+.about {
+  padding: 48px 48px 72px;
+  text-align: left;
+}
+
+.about__hero {
+  max-width: 780px;
+  padding: 28px 0 52px;
+}
+
+.about__eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.about__title {
+  max-width: 720px;
+  margin: 0 0 20px;
+  font-size: 42px;
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+}
+
+.about__lead {
+  max-width: 72ch;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 24px;
+}
+
+.about a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.about__section {
+  padding: 44px 0;
+  border-top: 1px solid var(--border);
+}
+
+.about__section-heading {
+  max-width: 700px;
+  margin-bottom: 24px;
+}
+
+.about__section-heading > p:last-child,
+.about__collaboration > div:first-child > p:last-child,
+.about__support > p {
+  margin-top: 10px;
+  line-height: 1.65;
+}
+
+.about__people-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.about__person {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--code-bg);
+}
+
+.about__person-role {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.about__person h3,
+.about__contributor-groups h3 {
+  margin: 0 0 10px;
+  color: var(--text-h);
+  font-family: var(--heading);
+  font-size: 18px;
+}
+
+.about__person p:last-child {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.about__collaboration {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.about__organizations {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about__organizations a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.about__organizations a:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.about__organizations small {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.about__contributor-groups {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 48px;
+}
+
+.about__name-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about__name-list li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-h);
+  font-size: 14px;
+}
+
+.about__contributor-groups > div:last-child .about__name-list {
+  grid-template-columns: 1fr;
+}
+
+.about__support {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.4fr) minmax(0, 1fr);
+  gap: 48px;
+}
+
+.about__citation {
+  padding: 28px;
+  border-radius: 10px;
+  background: var(--code-bg);
+}
+
+.about__citation p:last-child {
+  max-width: 82ch;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+@media (max-width: 800px) {
+  .app__header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .app__brand {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .app__header-actions {
+    width: 100%;
+  }
+
+  .about {
+    padding: 28px 24px 52px;
+  }
+
+  .about__title {
+    font-size: 34px;
+  }
+
+  .about__people-grid,
+  .about__collaboration,
+  .about__contributor-groups,
+  .about__support {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .app__header {
+    padding-inline: 16px;
+  }
+
+  .app__brand {
+    gap: 12px;
+  }
+
+  .about {
+    padding-inline: 18px;
+  }
+
+  .about__hero {
+    padding-top: 16px;
+  }
+
+  .about__name-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Sources ------------------------------------------------------------ */
+.sources-page {
+  padding: 48px 48px 72px;
+  text-align: left;
+}
+
+.sources-page__hero {
+  max-width: 780px;
+  padding: 28px 0 32px;
+}
+
+.sources-page__title {
+  margin: 0 0 20px;
+  font-size: 42px;
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+}
+
+.sources-page__lead {
+  max-width: 72ch;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.sources-page__contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sources-page__contents a {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--text-h);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.sources-page__contents a:hover {
+  background: var(--accent-bg);
+}
+
+.sources-page__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+.sources-page__group {
+  scroll-margin-top: 88px;
+}
+
+.sources-page__group-heading {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr);
+  gap: 36px;
+  margin-bottom: 18px;
+}
+
+.sources-page__group-heading p {
+  line-height: 1.55;
+}
+
+.sources-page__list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+  counter-reset: references;
+}
+
+.sources-page__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 0.28fr);
+  gap: 28px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  counter-increment: references;
+}
+
+.sources-page__entry h3 {
+  margin: 0 0 6px;
+  color: var(--text-h);
+  font-family: var(--heading);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sources-page__entry p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.sources-page__entry > a {
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1.45;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  .sources-page {
+    padding: 28px 24px 52px;
+  }
+
+  .sources-page__title {
+    font-size: 34px;
+  }
+
+  .sources-page__group-heading,
+  .sources-page__entry {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sources-page {
+    padding-inline: 18px;
+  }
+
+  .sources-page__hero {
+    padding-top: 16px;
+  }
+}
+
+/* --- Collapsible sections ---------------------------------------------- */
+.collapsible {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.collapsible--l2 {
+  border-radius: 8px;
+}
+
+.collapsible__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--code-bg);
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text-h);
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.collapsible--l2 .collapsible__trigger {
+  padding: 10px 14px;
+  background: transparent;
+}
+
+.collapsible__title {
+  font-family: var(--heading);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.collapsible--l2 .collapsible__title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.collapsible__chevron {
+  transition: transform 0.18s ease;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.collapsible__chevron--open {
+  transform: rotate(180deg);
+}
+
+.collapsible__body {
+  padding: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.collapsible--l2 .collapsible__body {
+  padding: 12px 14px;
+}
+
+.advanced-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* --- Input grid -------------------------------------------------------- */
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+
+@media (max-width: 720px) {
+  .input-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Individual control ------------------------------------------------ */
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.control__head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.control__label {
+  font-size: 15px;
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.control__unit {
+  color: var(--text);
+  font-weight: 400;
+  font-size: 13px;
+}
+
+/* --- InfoTip (the ⓘ next to input labels) ------------------------------- */
+.infotip {
+  display: inline-flex;
+  line-height: 1;
+}
+
+/* Padded so the hit target clears the ~24px comfortable minimum, while the
+   glyph itself stays small next to the label. */
+.infotip__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  line-height: 1;
+  cursor: help;
+  border-radius: 50%;
+}
+
+.infotip__trigger:hover,
+.infotip__trigger[aria-expanded='true'] {
+  background: var(--accent-bg);
+}
+
+.infotip__trigger:focus-visible {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 1px;
+}
+
+.infotip__panel {
+  position: fixed;
+  z-index: 60;
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.infotip__source {
+  display: block;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.infotip__source-note {
+  display: block;
+}
+
+.infotip__excel-ref {
+  display: block;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.infotip__excel-ref code {
+  display: inline;
+  padding: 0;
+  background: transparent;
+  color: var(--text-h);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.infotip__excel-ref-row {
+  display: block;
+}
+
+.infotip__excel-ref-label {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.control__body {
+  display: flex;
+  align-items: center;
+}
+
+.control__slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.control__slider input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.control__readout {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text-h);
+  min-width: 56px;
+  text-align: right;
+  background: var(--code-bg);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+.control__number,
+.control__select {
+  font: inherit;
+  font-size: 15px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.control__number:focus,
+.control__select:focus {
+  outline: 2px solid var(--accent-border);
+  outline-offset: -1px;
+}
+
+.control__display {
+  font: inherit;
+  font-size: 15px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--border);
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.control__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.control__toggle input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.control__toggle-text {
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* --- Actions + results placeholder ------------------------------------- */
+.app__actions {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.app__view-btn {
+  font-size: 17px;
+  padding: 12px 32px;
+  font-weight: 600;
+}
+
+.results-placeholder {
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.results-placeholder__note {
+  color: var(--text);
+  font-size: 15px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* --- Results (table + charts) ------------------------------------------- */
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Stacked, not side by side: each chart carries a 260px category axis, so in a
+   two-up grid the plot area was squeezed to roughly a third of the card. Full
+   width gives the bars room to be compared. */
+.results__charts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px 8px;
+}
+
+.chart-card__title {
+  font-family: var(--heading);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin: 0 0 2px;
+}
+
+.chart-card__subtitle {
+  font-size: 12px;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+
+/* --- Results table -------------------------------------------------------- */
+.results-table__scroll {
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-table th,
+.results-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.results-table th {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 12px;
+  user-select: none;
+}
+
+.results-table__sortable {
+  cursor: pointer;
+}
+
+.results-table__sortable:hover {
+  color: var(--text-h);
+}
+
+.results-table__unit {
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* These two override the `.results-table th, td` base rule above, so they have to
+   be element-qualified to outrank it — a bare class selector loses and the
+   declarations silently do nothing (numbers left-aligned, grade text overflowing
+   its cell into the Scope 1 column). */
+.results-table th.results-table__num,
+.results-table td.results-table__num {
+  text-align: right;
+}
+
+/* Needs a min as well as a max: every other column is nowrap, so auto table
+   layout squeezes this one to its narrowest wrap point (~90px) and rows grow to
+   six lines. Pinning both keeps the longest grade string to two lines. */
+.results-table td.results-table__grade {
+  color: var(--text);
+  font-size: 12px;
+  min-width: 260px;
+  max-width: 260px;
+  white-space: normal;
+}
+
+.results-table__sticky {
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+  box-shadow: 1px 0 0 var(--border);
+}
+
+.results-table thead .results-table__sticky {
+  background: var(--bg);
+  z-index: 1;
+}
+
+.results-table tbody tr:hover .results-table__sticky {
+  background: var(--code-bg);
+}
+
+.results-table tbody tr:hover {
+  background: var(--code-bg);
+}
+
+/* --- Stale results ------------------------------------------------------ */
+.stale-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.stale-banner--inline {
+  margin: 0 0 20px;
+}
+
+.stale-banner__icon {
+  flex: none;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* Dim, but stay legible — these numbers are real, just from a previous run. */
+.is-stale {
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+}
+
+.app__view-btn--stale {
+  position: relative;
+  border-color: var(--warn-border);
+}
+
+.app__view-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  vertical-align: middle;
+}
+
+/* --- Process model: layout ---------------------------------------------- */
+.process-model {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+  min-height: 0;
+}
+
+.process-model--collapsed {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.process-nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 16px 12px 32px;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.process-nav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  min-height: 32px;
+}
+
+.process-nav__heading {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.process-nav__toggle {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.process-nav__toggle:hover {
+  background: var(--code-bg);
+  color: var(--text-h);
+}
+
+.process-nav__group + .process-nav__group {
+  margin-top: 20px;
+}
+
+.process-nav__group-title {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  opacity: 0.75;
+}
+
+.process-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.process-nav__item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.process-nav__item:hover {
+  background: var(--code-bg);
+  color: var(--text-h);
+}
+
+.process-nav__item--active {
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.process-nav__num {
+  flex: none;
+  min-width: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.process-nav__label {
+  min-width: 0;
+}
+
+.process-content {
+  min-width: 0;
+  padding: 16px 24px 64px;
+}
+
+.process-content__bar {
+  margin-bottom: 20px;
+}
+
+.process-back {
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.process-back:hover {
+  background: var(--code-bg);
+  color: var(--text-h);
+}
+
+/* --- Process model: sheet page ------------------------------------------ */
+.sheet-page__head {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-page__eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sheet-page__title {
+  margin: 0 0 10px;
+  font-size: 26px;
+  color: var(--text-h);
+}
+
+.sheet-page__desc {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.sheet-page__inputs {
+  margin-bottom: 32px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--code-bg);
+}
+
+.sheet-section {
+  margin-bottom: 32px;
+}
+
+.sheet-section__title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--text-h);
+}
+
+.sheet-section__desc {
+  margin: 0 0 14px;
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.sheet-section__scroll {
+  overflow-x: auto;
+}
+
+.sheet-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+.sheet-table th,
+.sheet-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sheet-table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+  border-bottom: 2px solid var(--border);
+  vertical-align: bottom;
+}
+
+/* Label column reads left-to-right; only the numbers are right-aligned. Selectors
+   are element-qualified to outrank the `.sheet-table th, td` base rule. Sticky so
+   row labels stay put when a six-variant table scrolls sideways. */
+.sheet-table th.sheet-table__label-col,
+.sheet-table td.sheet-table__label-col {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-h);
+  white-space: normal;
+  min-width: 220px;
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+  box-shadow: 1px 0 0 var(--border);
+}
+
+.sheet-table tbody tr:hover th.sheet-table__label-col {
+  background: var(--code-bg);
+}
+
+
+.sheet-table tbody .sheet-table__label-col {
+  font-weight: 400;
+}
+
+.sheet-table__value {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-h);
+}
+
+.sheet-table__unit {
+  font-weight: 400;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.sheet-table__note {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text);
+  opacity: 0.8;
+  white-space: normal;
+}
+
+.sheet-table tbody tr:hover {
+  background: var(--code-bg);
+}
+
+@media (max-width: 860px) {
+  .process-model,
+  .process-model--collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .process-nav {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* Custom scatter tooltip (Recharts' default can't carry two named measures for
+   one point cleanly). Text wears text tokens; the mark alone carries identity. */
+.chart-tooltip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  max-width: 320px;
+}
+
+.chart-tooltip__title {
+  margin: 0 0 6px;
+  color: var(--text-h);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.chart-tooltip__rows {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.chart-tooltip__rows th {
+  padding: 2px 14px 2px 0;
+  text-align: left;
+  font-weight: 400;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.chart-tooltip__rows td {
+  padding: 2px 0;
+  text-align: right;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart-tooltip__row--total th,
+.chart-tooltip__row--total td {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.chart-tooltip__swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 2px;
+  vertical-align: baseline;
+}

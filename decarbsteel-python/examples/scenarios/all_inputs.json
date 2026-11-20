@@ -1,0 +1,120 @@
+{
+  "schema": "decarbsteel.python.scenario",
+  "schema_version": 1,
+  "id": "v5_defaults",
+  "baseline": "v5-defaults",
+  "overrides": {
+    "base": {
+      "carbon_price_usd_per_tco2": 0,
+      "green_electricity": false,
+      "pellet_grade_dri_eaf": "DR-Grade",
+      "pellet_grade_dri_esf": "BF-Grade",
+      "scrap_ratio_in_bf": "MAX",
+      "dri_ratio_in_bf": "MAX",
+      "bf_ccs_capture_rate": 0.9,
+      "bf_off_gas_to_capture_share": 0.6,
+      "flex_dri_h2_fraction": 0.5,
+      "steelmaking_after_esf": "BOF",
+      "eaf_dri_share": 0.6,
+      "eaf_dri_feed_temp": "Hot",
+      "eaf_pig_iron_share": 0.2,
+      "offsite_h2_method": "Electrolysis (Green Sources)",
+      "onsite_h2_share": 0
+    },
+    "advanced": {
+      "plant_cost": {
+        "maintenance_rate": 0.045,
+        "mean_steel_worker_salary_annual": 66173,
+        "mean_steel_worker_salary_hourly": 31.82,
+        "annual_capacity": 2.2,
+        "annual_production": 2,
+        "plant_lifetime": 40,
+        "blast_furnace_capex_case": "Blast Furnace Greenfield (mid)",
+        "direct_reduction_capex_case": "Shaft Furnace (mid)",
+        "basic_oxygen_furnace_capex_case": "Basic Oxygen Furnace (mid)",
+        "electric_arc_furnace_capex_case": "Electric Arc Furnace (mid)",
+        "green_electricity_premium": 0.2
+      },
+      "process_assumptions": {
+        "dr_grade_pellet_price_premium": 0.2,
+        "dr_grade_pellet_scope_3_increase": 0.37,
+        "pct_c_in_steel": 0.001,
+        "fe_fraction_scrap": 0.94,
+        "sio2_fraction_scrap": 0.01,
+        "c_content_of_hot_metal": 0.04,
+        "type_of_dri_in_bf": "NG-DRI (BF-Grade Pellets)",
+        "combine_with_h2_injection": false,
+        "metallization_rate": 0.94,
+        "c_content_dri": 0.02,
+        "dri_ccs_capture_rate": 0.9,
+        "h2_preheating_source": "Electricity for H2 Preheating",
+        "shaft_temp_k": 1073,
+        "h2_feed_ratio": 4.75,
+        "esf_dri_feed_temp": "Hot",
+        "eaf_hm_share": 0.6
+      },
+      "hydrogen_bounds": {
+        "onsite_h2_method": "Electrolysis (Green)",
+        "h2_cost_bound": "Assume Middle Value",
+        "custom_offsite_h2_cost_usd_per_kg": 0,
+        "custom_onsite_h2_cost_usd_per_kg": 0,
+        "h2_emissions_bound": "Assume Middle Value",
+        "custom_offsite_h2_emissions_kg_per_kg": 0,
+        "custom_onsite_h2_emissions_kg_per_kg": 0
+      },
+      "material_prices": {
+        "coke_price": 204,
+        "coal_price": 105,
+        "lump_ore_price": 102,
+        "sintered_ore_price": 163.2,
+        "bf_grade_pellet_price": 163.2,
+        "dr_grade_pellet_price": 195.84,
+        "scrap_price": 258.4,
+        "limestone_price": 54.4,
+        "burnt_lime_price": 120,
+        "burnt_doloma_price": 150,
+        "oxygen_price": 0.15,
+        "natural_gas_price_per_mmbtu": 6.45,
+        "natural_gas_electricity_equiv": 0.022,
+        "natural_gas_price_per_ton": 305.6872,
+        "electricity_conventional_price": 0.0832,
+        "electricity_green_price": 0.0998,
+        "hydrogen_weighted_cost": 5.2884,
+        "electrodes_price": 3.6667,
+        "soderberg_electrodes_price": 0.43
+      },
+      "scope_1_emissions_factors": {
+        "coke_scope1": 3257,
+        "coal_scope1": 2953,
+        "iron_ore_scope1": 37,
+        "limestone_scope1": 440,
+        "natural_gas_scope1_per_mmbtu": 52.91,
+        "natural_gas_electricity_equiv": 0.1806,
+        "natural_gas_scope1_per_ton": 2507.5829,
+        "eaf_bof_electrodes": 3.663,
+        "hydrogen_on_site": 0
+      },
+      "scope_2_emissions_factors": {
+        "electricity_conventional_scope2": 0.39,
+        "electricity_green_scope2": 0,
+        "hydrogen_on_site": 0
+      },
+      "scope_3_emissions_factors": {
+        "coke_scope3": 224,
+        "burnt_lime_scope3": 950,
+        "burnt_doloma_scope3": 1100,
+        "iron_ore_scope3": 0,
+        "limestone_scope3": 0,
+        "natural_gas_scope3": 0,
+        "coal_scope3": 0,
+        "bf_grade_pellet_scope3": 137,
+        "dr_grade_pellet_scope3": 187.69,
+        "sinter_scope3": 262,
+        "scrap_scope3": 0,
+        "eaf_bof_electrodes_scope3": 650,
+        "oxygen_scope3": 0.355,
+        "hydrogen_off_site": 0
+      }
+    }
+  }
+}

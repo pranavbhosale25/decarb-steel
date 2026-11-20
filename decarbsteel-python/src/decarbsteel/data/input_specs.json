@@ -1,0 +1,2165 @@
+[
+  {
+    "cell": "B6",
+    "label": "Carbon Price",
+    "control": "slider",
+    "min": 0,
+    "max": 250,
+    "step": 1,
+    "defaultValue": 0,
+    "unit": "$/tCO₂",
+    "precision": 0,
+    "tooltip": "Price applied per tonne of CO₂ emitted. Adds a carbon cost to each pathway.",
+    "source": {
+      "kind": "assumption",
+      "citation": "decarbSTEEL v5 documentation",
+      "note": "Default carbon price is $0/tCO₂; an optional policy-scenario input, not a sourced value."
+    },
+    "tier": "base",
+    "name": "carbon_price_usd_per_tco2",
+    "path": [
+      "base",
+      "carbon_price_usd_per_tco2"
+    ],
+    "engineField": "carbonPriceUsdPerTco2"
+  },
+  {
+    "cell": "B16",
+    "label": "Green Electricity",
+    "control": "toggle",
+    "defaultValue": false,
+    "tooltip": "When on, the plant is supplied with green electricity (changes price and Scope 2 emission factor).",
+    "source": {
+      "kind": "user-selection",
+      "note": "Scenario toggle for exploring green vs. conventional electricity; not a sourced value."
+    },
+    "tier": "base",
+    "name": "green_electricity",
+    "path": [
+      "base",
+      "green_electricity"
+    ],
+    "engineField": "greenElectricity"
+  },
+  {
+    "cell": "B20",
+    "label": "Pellet grade (DRI-EAF)",
+    "control": "dropdown",
+    "options": [
+      "BF-Grade",
+      "DR-Grade"
+    ],
+    "defaultValue": "DR-Grade",
+    "tooltip": "Iron-ore pellet grade fed to the DRI-EAF route.",
+    "source": {
+      "kind": "user-selection",
+      "note": "New in v5; default DR-grade pellet reflects the model's baseline DRI-EAF configuration. Pellet compositions (91.58% / 95.00% Fe) are decarbSTEEL v5 documentation values."
+    },
+    "tier": "base",
+    "name": "pellet_grade_dri_eaf",
+    "path": [
+      "base",
+      "pellet_grade_dri_eaf"
+    ],
+    "engineField": "pelletGradeDriEaf"
+  },
+  {
+    "cell": "B21",
+    "label": "Pellet grade (DRI-ESF)",
+    "control": "dropdown",
+    "options": [
+      "BF-Grade",
+      "DR-Grade"
+    ],
+    "defaultValue": "BF-Grade",
+    "tooltip": "Iron-ore pellet grade fed to the DRI-ESF route.",
+    "source": {
+      "kind": "user-selection",
+      "note": "New in v5; default BF-grade pellet reflects the model's baseline smelting-furnace configuration. Pellet compositions (91.58% / 95.00% Fe) are decarbSTEEL v5 documentation values."
+    },
+    "tier": "base",
+    "name": "pellet_grade_dri_esf",
+    "path": [
+      "base",
+      "pellet_grade_dri_esf"
+    ],
+    "engineField": "pelletGradeDriEsf"
+  },
+  {
+    "cell": "B33",
+    "label": "Scrap ratio in BF",
+    "control": "slider",
+    "min": 0.005,
+    "max": 0.327,
+    "step": 0.001,
+    "defaultValue": "MAX",
+    "unit": "ratio",
+    "precision": 3,
+    "hasMaxSentinel": true,
+    "tooltip": "Fraction of scrap charged to the blast furnace. Default uses the maximum feasible value.",
+    "source": {
+      "kind": "derived",
+      "note": "Computed by the mass-balance model in sheet '9. BF Operational Constraints' as the maximum scrap ratio that still meets the minimum coke rate; 'MAX' selects this computed ceiling."
+    },
+    "tier": "base",
+    "name": "scrap_ratio_in_bf",
+    "path": [
+      "base",
+      "scrap_ratio_in_bf"
+    ],
+    "engineField": "scrapRatioInBf"
+  },
+  {
+    "cell": "B34",
+    "label": "DRI ratio in BF",
+    "control": "slider",
+    "min": 0.005,
+    "max": 0.362,
+    "step": 0.001,
+    "defaultValue": "MAX",
+    "unit": "ratio",
+    "precision": 3,
+    "hasMaxSentinel": true,
+    "tooltip": "Fraction of DRI charged to the blast furnace. Default uses the maximum feasible value.",
+    "source": {
+      "kind": "derived",
+      "note": "Computed by the mass-balance model in sheet '9. BF Operational Constraints' as the maximum DRI ratio that still meets the minimum coke rate; 'MAX' selects this computed ceiling."
+    },
+    "tier": "base",
+    "name": "dri_ratio_in_bf",
+    "path": [
+      "base",
+      "dri_ratio_in_bf"
+    ],
+    "engineField": "driRatioInBf"
+  },
+  {
+    "cell": "B37",
+    "label": "CO₂ capture rate (BF CCS)",
+    "control": "slider",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "defaultValue": 0.9,
+    "unit": "fraction",
+    "precision": 2,
+    "tooltip": "Fraction of CO₂ captured by the blast-furnace CCS unit.",
+    "source": {
+      "kind": "assumption",
+      "citation": "decarbSTEEL v5 documentation",
+      "note": "Baseline CCS assumption: 90% of CO₂ captured from the feed stream, using literature values for CCS on a natural-gas DRI plant applied to the BF context."
+    },
+    "tier": "base",
+    "name": "bf_ccs_capture_rate",
+    "path": [
+      "base",
+      "bf_ccs_capture_rate"
+    ],
+    "engineField": "bfCcsCaptureRate"
+  },
+  {
+    "cell": "B38",
+    "label": "BF off-gas to capture",
+    "control": "slider",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "defaultValue": 0.6,
+    "unit": "fraction",
+    "precision": 2,
+    "tooltip": "Fraction of blast-furnace off-gas routed to the capture unit.",
+    "source": {
+      "kind": "assumption",
+      "citation": "decarbSTEEL v5 documentation",
+      "note": "Baseline CCS assumption: 60% of blast-furnace gas routed to the capture unit."
+    },
+    "tier": "base",
+    "name": "bf_off_gas_to_capture_share",
+    "path": [
+      "base",
+      "bf_off_gas_to_capture_share"
+    ],
+    "engineField": "bfOffGasToCaptureShare"
+  },
+  {
+    "cell": "B50",
+    "label": "% H₂ in DRI feed (Flex)",
+    "control": "slider",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "defaultValue": 0.5,
+    "unit": "fraction",
+    "precision": 2,
+    "tooltip": "Hydrogen share of the reducing gas in the Flex-DRI shaft.",
+    "source": {
+      "kind": "assumption",
+      "citation": "Midrex Flex industry values",
+      "note": "Default 50% H₂ in the DRI feed; the model linearly interpolates the fuel mix based on Midrex Flex industry values."
+    },
+    "tier": "base",
+    "name": "flex_dri_h2_fraction",
+    "path": [
+      "base",
+      "flex_dri_h2_fraction"
+    ],
+    "engineField": "flexDriH2Fraction"
+  },
+  {
+    "cell": "B53",
+    "label": "Steelmaking after ESF (plot)",
+    "control": "dropdown",
+    "options": [
+      "BOF",
+      "EAF"
+    ],
+    "defaultValue": "BOF",
+    "tooltip": "Downstream steelmaking furnace plotted for the ESF route.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Controls which ESF variant is plotted in the main figures; both variants are always computed in Exhaustive Results regardless of this setting."
+    },
+    "tier": "base",
+    "name": "steelmaking_after_esf",
+    "path": [
+      "base",
+      "steelmaking_after_esf"
+    ],
+    "engineField": "steelmakingAfterEsf"
+  },
+  {
+    "cell": "B61",
+    "label": "% DRI in EAF",
+    "control": "slider",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "defaultValue": 0.6,
+    "unit": "fraction",
+    "precision": 2,
+    "tooltip": "DRI share of the EAF metallic charge.",
+    "source": {
+      "kind": "assumption",
+      "citation": "decarbSTEEL v5 documentation",
+      "note": "Default assumption: EAF fed with 60% mass DRI, 40% mass scrap."
+    },
+    "tier": "base",
+    "name": "eaf_dri_share",
+    "path": [
+      "base",
+      "eaf_dri_share"
+    ],
+    "engineField": "eafDriShare"
+  },
+  {
+    "cell": "B62",
+    "label": "Hot/cold DRI feed (EAF)",
+    "control": "dropdown",
+    "options": [
+      "Hot",
+      "Cold"
+    ],
+    "defaultValue": "Hot",
+    "tooltip": "Whether DRI is charged hot or cold to the EAF.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Scenario toggle; not a sourced value."
+    },
+    "tier": "base",
+    "name": "eaf_dri_feed_temp",
+    "path": [
+      "base",
+      "eaf_dri_feed_temp"
+    ],
+    "engineField": "eafDriFeedTemp"
+  },
+  {
+    "cell": "B65",
+    "label": "Pig iron in EAF",
+    "control": "slider",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "defaultValue": 0.2,
+    "unit": "fraction",
+    "precision": 2,
+    "tooltip": "Pig-iron share of the EAF metallic charge.",
+    "source": {
+      "kind": "assumption",
+      "citation": "decarbSTEEL v5 documentation",
+      "note": "Default assumption: EAF fed with 20% mass pig iron, 80% mass scrap."
+    },
+    "tier": "base",
+    "name": "eaf_pig_iron_share",
+    "path": [
+      "base",
+      "eaf_pig_iron_share"
+    ],
+    "engineField": "eafPigIronShare"
+  },
+  {
+    "cell": "B68",
+    "label": "H₂ off-site production method",
+    "control": "dropdown",
+    "options": [
+      "Coal Gasification",
+      "Coal Gasification (+CCS)",
+      "Steam Methane Reformation",
+      "Steam Methane Reformation (+CCS)",
+      "Electrolysis (Green Sources)",
+      "Electrolysis (Nuclear Electricity)",
+      "Electrolysis (Conventional Sources)",
+      "Geological/Stimulated Geological Hydrogen",
+      "Methane Pyrolysis"
+    ],
+    "defaultValue": "Electrolysis (Green Sources)",
+    "tooltip": "Production method assumed for off-site (purchased) hydrogen.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Baseline hydrogen supply is off-site electrolysis using renewable electricity with zero associated CO₂ emissions."
+    },
+    "tier": "base",
+    "name": "offsite_h2_method",
+    "path": [
+      "base",
+      "offsite_h2_method"
+    ],
+    "engineField": "offsiteH2Method"
+  },
+  {
+    "cell": "B70",
+    "label": "% on-site H₂ production",
+    "control": "slider",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "defaultValue": 0,
+    "unit": "fraction",
+    "precision": 2,
+    "tooltip": "Share of hydrogen produced on-site versus purchased off-site.",
+    "source": {
+      "kind": "assumption",
+      "citation": "decarbSTEEL v5 documentation",
+      "note": "Default assumption: 0% on-site production (100% purchased off-site)."
+    },
+    "tier": "base",
+    "name": "onsite_h2_share",
+    "path": [
+      "base",
+      "onsite_h2_share"
+    ],
+    "engineField": "onsiteH2Share"
+  },
+  {
+    "cell": "B3",
+    "label": "Maintenance Cost Rate",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.045,
+    "unit": "%",
+    "precision": 3,
+    "group": "Plant & cost",
+    "tooltip": "Annual maintenance cost as a fraction of capital cost.",
+    "source": {
+      "kind": "assumption",
+      "citation": "Zang et al. (2023)",
+      "note": "Percent of CAPEX assumed for O&M."
+    },
+    "tier": "advanced",
+    "name": "maintenance_rate",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "maintenance_rate"
+    ],
+    "engineField": "maintenanceRate"
+  },
+  {
+    "cell": "B4",
+    "label": "Mean Steel Worker Salary (annual)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 66173,
+    "unit": "$/yr",
+    "precision": 0,
+    "group": "Plant & cost",
+    "tooltip": "Average annual salary of a steel worker.",
+    "source": {
+      "kind": "measured",
+      "citation": "Bureau of Labor Statistics",
+      "note": "Assumed same for all steel workers."
+    },
+    "tier": "advanced",
+    "name": "mean_steel_worker_salary_annual",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "mean_steel_worker_salary_annual"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B5",
+    "label": "Mean Steel Worker Salary (hourly)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 31.82,
+    "unit": "$/hr",
+    "precision": 2,
+    "group": "Plant & cost",
+    "tooltip": "Average hourly wage of a steel worker.",
+    "source": {
+      "kind": "measured",
+      "citation": "Bureau of Labor Statistics",
+      "note": "Assumed same for all steel workers."
+    },
+    "tier": "advanced",
+    "name": "mean_steel_worker_salary_hourly",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "mean_steel_worker_salary_hourly"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B11",
+    "label": "Annual Capacity",
+    "control": "numeric",
+    "min": 0.01,
+    "defaultValue": 2.2,
+    "unit": "mTons/yr",
+    "precision": 2,
+    "group": "Plant & cost",
+    "tooltip": "Nameplate annual production capacity of the plant.",
+    "tier": "advanced",
+    "name": "annual_capacity",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "annual_capacity"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B12",
+    "label": "Annual Production",
+    "control": "numeric",
+    "min": 0.01,
+    "defaultValue": 2,
+    "unit": "mTons/yr",
+    "precision": 2,
+    "group": "Plant & cost",
+    "tooltip": "Actual annual steel production. Feeds the CAPEX-scale denominator with Plant Lifetime. It must stay above 0.",
+    "tier": "advanced",
+    "name": "annual_production",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "annual_production"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B13",
+    "label": "Plant Lifetime",
+    "control": "numeric",
+    "min": 1,
+    "step": 1,
+    "defaultValue": 40,
+    "unit": "yrs",
+    "precision": 0,
+    "group": "Plant & cost",
+    "tooltip": "Operating lifetime used for capital amortization. Feeds a denominator alongside Annual Production. It must stay above 0.",
+    "source": {
+      "kind": "assumption"
+    },
+    "tier": "advanced",
+    "name": "plant_lifetime",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "plant_lifetime"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "PC_B30",
+    "label": "Blast Furnace CAPEX case",
+    "control": "dropdown",
+    "options": [
+      "Blast Furnace Retrofit (low)",
+      "Blast Furnace Retrofit (high)",
+      "Blast Furnace Greenfield (low)",
+      "Blast Furnace Greenfield (mid)",
+      "Blast Furnace Greenfield (high)"
+    ],
+    "defaultValue": "Blast Furnace Greenfield (mid)",
+    "group": "Plant & cost",
+    "tooltip": "Which capital-cost case to assume for the blast furnace. Retrofit cases reuse existing plant and are far cheaper than greenfield builds.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Capital-cost case selector from '6. Production Cost' sheet."
+    },
+    "tier": "advanced",
+    "name": "blast_furnace_capex_case",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "blast_furnace_capex_case"
+    ],
+    "engineField": "blastFurnace"
+  },
+  {
+    "cell": "PC_B31",
+    "label": "Direct Reduction CAPEX case",
+    "control": "dropdown",
+    "options": [
+      "Shaft Furnace (low)",
+      "Shaft Furnace (mid)",
+      "Shaft Furnace (high)"
+    ],
+    "defaultValue": "Shaft Furnace (mid)",
+    "group": "Plant & cost",
+    "tooltip": "Which capital-cost case to assume for the DRI shaft furnace.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Capital-cost case selector from '6. Production Cost' sheet."
+    },
+    "tier": "advanced",
+    "name": "direct_reduction_capex_case",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "direct_reduction_capex_case"
+    ],
+    "engineField": "directReduction"
+  },
+  {
+    "cell": "PC_B33",
+    "label": "Basic Oxygen Furnace CAPEX case",
+    "control": "dropdown",
+    "options": [
+      "Basic Oxygen Furnace (low)",
+      "Basic Oxygen Furnace (mid)",
+      "Basic Oxygen Furnace (high)"
+    ],
+    "defaultValue": "Basic Oxygen Furnace (mid)",
+    "group": "Plant & cost",
+    "tooltip": "Which capital-cost case to assume for the basic oxygen furnace.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Capital-cost case selector from '6. Production Cost' sheet."
+    },
+    "tier": "advanced",
+    "name": "basic_oxygen_furnace_capex_case",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "basic_oxygen_furnace_capex_case"
+    ],
+    "engineField": "basicOxygenFurnace"
+  },
+  {
+    "cell": "PC_B34",
+    "label": "Electric Arc Furnace CAPEX case",
+    "control": "dropdown",
+    "options": [
+      "Electric Arc Furnace (low)",
+      "Electric Arc Furnace (mid)",
+      "Electric Arc Furnace (high)"
+    ],
+    "defaultValue": "Electric Arc Furnace (mid)",
+    "group": "Plant & cost",
+    "tooltip": "Which capital-cost case to assume for the electric arc furnace. The Electric Smelting Furnace and Carbon Capture unit have no equivalent selector in the source model, so their rates are fixed.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Capital-cost case selector from '6. Production Cost' sheet."
+    },
+    "tier": "advanced",
+    "name": "electric_arc_furnace_capex_case",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "electric_arc_furnace_capex_case"
+    ],
+    "engineField": "electricArcFurnace"
+  },
+  {
+    "cell": "B17",
+    "label": "Green Electricity Premium",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.2,
+    "group": "Plant & cost",
+    "tooltip": "Cost premium applied to green electricity versus conventional.",
+    "tier": "advanced",
+    "name": "green_electricity_premium",
+    "path": [
+      "advanced",
+      "plant_cost",
+      "green_electricity_premium"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B22",
+    "label": "DR-grade pellet price premium",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.2,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Price premium of DR-grade pellets over BF-grade pellets.",
+    "source": {
+      "kind": "assumption",
+      "note": "User-adjustable price premium assumption."
+    },
+    "tier": "advanced",
+    "name": "dr_grade_pellet_price_premium",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "dr_grade_pellet_price_premium"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B23",
+    "label": "DR-grade pellet Scope 3 increase",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.37,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Increase in Scope 3 emissions for DR-grade pellets.",
+    "source": {
+      "kind": "literature",
+      "citation": "Rahbari et al. (2025)",
+      "note": "Default assumption; used as a 37% price-premium proxy for beneficiation-related emissions increase."
+    },
+    "tier": "advanced",
+    "name": "dr_grade_pellet_scope_3_increase",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "dr_grade_pellet_scope_3_increase"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B26",
+    "label": "Carbon Content of Steel",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.001,
+    "precision": 4,
+    "group": "Process assumptions",
+    "tooltip": "Mass fraction of carbon in finished steel.",
+    "source": {
+      "kind": "assumption",
+      "note": "Assumes wüstite and gangue leave in the slag, and the balance is pure Fe."
+    },
+    "tier": "advanced",
+    "name": "pct_c_in_steel",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "pct_c_in_steel"
+    ],
+    "engineField": "pctCInSteel"
+  },
+  {
+    "cell": "B27",
+    "label": "Fe Content of Scrap",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.94,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Iron mass fraction of scrap.",
+    "source": {
+      "kind": "assumption"
+    },
+    "tier": "advanced",
+    "name": "fe_fraction_scrap",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "fe_fraction_scrap"
+    ],
+    "engineField": "feFractionScrap"
+  },
+  {
+    "cell": "B28",
+    "label": "SiO₂ content of Scrap",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.01,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Silica mass fraction of scrap.",
+    "source": {
+      "kind": "assumption"
+    },
+    "tier": "advanced",
+    "name": "sio2_fraction_scrap",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "sio2_fraction_scrap"
+    ],
+    "engineField": "sio2FractionScrap"
+  },
+  {
+    "cell": "B31",
+    "label": "Carbon Content of Hot Metal",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.04,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Mass fraction of carbon in blast-furnace hot metal.",
+    "source": {
+      "kind": "assumption"
+    },
+    "tier": "advanced",
+    "name": "c_content_of_hot_metal",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "c_content_of_hot_metal"
+    ],
+    "engineField": "cContentOfHotMetal"
+  },
+  {
+    "cell": "B35",
+    "label": "Type of DRI in BF",
+    "control": "dropdown",
+    "options": [
+      "NG-DRI (BF-Grade Pellets)",
+      "NG(CCS)-DRI (BF-Grade Pellets)",
+      "H2-DRI (BF-Grade Pellets)",
+      "Flex-DRI (BF-Grade Pellets)",
+      "NG-DRI (DR-Grade Pellets)",
+      "NG(CCS)-DRI (DR-Grade Pellets)",
+      "H2-DRI (DR-Grade Pellets)",
+      "Flex-DRI (DR-Grade Pellets)"
+    ],
+    "defaultValue": "NG-DRI (BF-Grade Pellets)",
+    "group": "Process assumptions",
+    "tooltip": "Type of DRI charged to the blast furnace.",
+    "source": {
+      "kind": "user-selection"
+    },
+    "tier": "advanced",
+    "name": "type_of_dri_in_bf",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "type_of_dri_in_bf"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B36",
+    "label": "Combine DRI+Scrap with H₂ Injection",
+    "control": "toggle",
+    "defaultValue": false,
+    "group": "Process assumptions",
+    "tooltip": "When on, combines DRI and scrap with hydrogen injection.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Adds the maximum hydrogen allowable given the user-selected scrap/DRI ratio, while still meeting TCE requirements."
+    },
+    "tier": "advanced",
+    "name": "combine_with_h2_injection",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "combine_with_h2_injection"
+    ],
+    "engineField": "combineWithH2Injection"
+  },
+  {
+    "cell": "B41",
+    "label": "Metallization Rate",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.94,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Fraction of iron oxide reduced to metallic iron in the DRI shaft.",
+    "source": {
+      "kind": "literature",
+      "citation": "Vogl et al. (2018)",
+      "note": "Percentage of metallic Fe out of total (Fe + FeO) iron content, on a molar basis."
+    },
+    "tier": "advanced",
+    "name": "metallization_rate",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "metallization_rate"
+    ],
+    "engineField": "metallizationRate"
+  },
+  {
+    "cell": "B42",
+    "label": "Carbon Content of DRI",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.02,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Mass fraction of carbon in DRI.",
+    "source": {
+      "kind": "assumption"
+    },
+    "tier": "advanced",
+    "name": "c_content_dri",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "c_content_dri"
+    ],
+    "engineField": "cContentDri"
+  },
+  {
+    "cell": "B44",
+    "label": "CO₂ Capture Rate",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.9,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "CO₂ capture rate for the DRI-route capture unit.",
+    "source": {
+      "kind": "literature",
+      "citation": "Benavides et al. (2024)"
+    },
+    "tier": "advanced",
+    "name": "dri_ccs_capture_rate",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "dri_ccs_capture_rate"
+    ],
+    "engineField": "driCcsCaptureRate"
+  },
+  {
+    "cell": "B46",
+    "label": "H₂ Preheating Source",
+    "control": "dropdown",
+    "options": [
+      "Electricity for H2 Preheating",
+      "Natural Gas for H2 Preheating",
+      "Hydrogen for H2 Preheating"
+    ],
+    "defaultValue": "Electricity for H2 Preheating",
+    "group": "Process assumptions",
+    "tooltip": "Energy source used to preheat hydrogen.",
+    "source": {
+      "kind": "user-selection"
+    },
+    "tier": "advanced",
+    "name": "h2_preheating_source",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "h2_preheating_source"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B47",
+    "label": "DRI Shaft Temperature",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 1073,
+    "unit": "K",
+    "precision": 0,
+    "group": "Process assumptions",
+    "tooltip": "Operating temperature of the DRI shaft furnace. This absolute temperature cannot be negative.",
+    "source": {
+      "kind": "literature",
+      "citation": "Devlin et al. (2023)",
+      "note": "Used to calculate preheating requirements."
+    },
+    "tier": "advanced",
+    "name": "shaft_temp_k",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "shaft_temp_k"
+    ],
+    "engineField": "shaftTempK"
+  },
+  {
+    "cell": "B48",
+    "label": "H₂ Feed Ratio",
+    "control": "numeric",
+    "min": 2,
+    "defaultValue": 4.75,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Hydrogen feed ratio for the DRI shaft. Per the source model: must exceed 2 to meet minimum equilibrium requirements, and should exceed 4 to satisfy the reactor’s energy balance.",
+    "source": {
+      "kind": "literature",
+      "citation": "Costa et al. (2013)",
+      "note": "Must exceed 2 for minimum equilibrium requirements, and 4 for the reactor's energy balance."
+    },
+    "tier": "advanced",
+    "name": "h2_feed_ratio",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "h2_feed_ratio"
+    ],
+    "engineField": "h2FeedRatio"
+  },
+  {
+    "cell": "B54",
+    "label": "Hot or cold DRI feed for ESF",
+    "control": "dropdown",
+    "options": [
+      "Hot",
+      "Cold"
+    ],
+    "defaultValue": "Hot",
+    "group": "Process assumptions",
+    "tooltip": "Whether DRI is charged hot or cold to the ESF.",
+    "source": {
+      "kind": "user-selection"
+    },
+    "tier": "advanced",
+    "name": "esf_dri_feed_temp",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "esf_dri_feed_temp"
+    ],
+    "engineField": "esfDriFeedTemp"
+  },
+  {
+    "cell": "B58",
+    "label": "% HM in EAF",
+    "control": "numeric",
+    "min": 0,
+    "max": 1,
+    "defaultValue": 0.6,
+    "precision": 2,
+    "group": "Process assumptions",
+    "tooltip": "Hot-metal share of the EAF metallic charge.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Mass basis."
+    },
+    "tier": "advanced",
+    "name": "eaf_hm_share",
+    "path": [
+      "advanced",
+      "process_assumptions",
+      "eaf_hm_share"
+    ],
+    "engineField": "eafHmShare"
+  },
+  {
+    "cell": "B69",
+    "label": "H₂ On-Site Production Method",
+    "control": "dropdown",
+    "options": [
+      "Steam Methane Reformation",
+      "Steam Methane Reformation +CCS (52% CO2 Capture)",
+      "Steam Methane Reformation +CCS (85% CO2 Capture)",
+      "Electrolysis (Green)"
+    ],
+    "defaultValue": "Electrolysis (Green)",
+    "group": "Hydrogen bounds",
+    "tooltip": "Production method assumed for on-site hydrogen.",
+    "source": {
+      "kind": "user-selection",
+      "note": "Only SMR, SMR+CCS, and Electrolysis have been modeled for on-site production."
+    },
+    "tier": "advanced",
+    "name": "onsite_h2_method",
+    "path": [
+      "advanced",
+      "hydrogen_bounds",
+      "onsite_h2_method"
+    ],
+    "engineField": "onsiteH2Method"
+  },
+  {
+    "cell": "B71",
+    "label": "H₂ Cost Bound",
+    "control": "dropdown",
+    "options": [
+      "Assume Lower Bound",
+      "Assume Middle Value",
+      "Assume Upper Bound",
+      "Enter Custom Value Below"
+    ],
+    "defaultValue": "Assume Middle Value",
+    "group": "Hydrogen bounds",
+    "tooltip": "Which bound of the hydrogen cost range to assume.",
+    "source": {
+      "kind": "user-selection",
+      "note": "On-site and off-site values adhere to the same bound."
+    },
+    "tier": "advanced",
+    "name": "h2_cost_bound",
+    "path": [
+      "advanced",
+      "hydrogen_bounds",
+      "h2_cost_bound"
+    ],
+    "engineField": "h2CostBound"
+  },
+  {
+    "cell": "B72",
+    "label": "H₂ Off-Site Cost (custom)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "$/kg",
+    "precision": 2,
+    "group": "Hydrogen bounds",
+    "tooltip": "Used only when H₂ Cost Bound is set to \"Enter Custom Value Below\".",
+    "source": {
+      "kind": "derived",
+      "note": "Custom override value, entered directly by the user."
+    },
+    "tier": "advanced",
+    "name": "custom_offsite_h2_cost_usd_per_kg",
+    "path": [
+      "advanced",
+      "hydrogen_bounds",
+      "custom_offsite_h2_cost_usd_per_kg"
+    ],
+    "engineField": "customOffsiteH2CostUsdPerKg"
+  },
+  {
+    "cell": "B73",
+    "label": "H₂ On-Site Cost (custom)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "$/kg",
+    "precision": 2,
+    "group": "Hydrogen bounds",
+    "tooltip": "Used only when H₂ Cost Bound is set to \"Enter Custom Value Below\" and % on-site H₂ production is > 0.",
+    "source": {
+      "kind": "derived",
+      "note": "Custom override value, entered directly by the user."
+    },
+    "tier": "advanced",
+    "name": "custom_onsite_h2_cost_usd_per_kg",
+    "path": [
+      "advanced",
+      "hydrogen_bounds",
+      "custom_onsite_h2_cost_usd_per_kg"
+    ],
+    "engineField": "customOnsiteH2CostUsdPerKg"
+  },
+  {
+    "cell": "B74",
+    "label": "H₂ Emissions Bound",
+    "control": "dropdown",
+    "options": [
+      "Assume Lower Bound",
+      "Assume Middle Value",
+      "Assume Upper Bound",
+      "Enter Custom Value Below"
+    ],
+    "defaultValue": "Assume Middle Value",
+    "group": "Hydrogen bounds",
+    "tooltip": "Which bound of the hydrogen emissions range to assume.",
+    "source": {
+      "kind": "user-selection",
+      "note": "On-site and off-site values adhere to the same bound."
+    },
+    "tier": "advanced",
+    "name": "h2_emissions_bound",
+    "path": [
+      "advanced",
+      "hydrogen_bounds",
+      "h2_emissions_bound"
+    ],
+    "engineField": "h2EmissionsBound"
+  },
+  {
+    "cell": "B75",
+    "label": "H₂ Off-Site Emissions (custom)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/kg",
+    "precision": 2,
+    "group": "Hydrogen bounds",
+    "tooltip": "Used only when H₂ Emissions Bound is set to \"Enter Custom Value Below\".",
+    "source": {
+      "kind": "derived",
+      "note": "Custom override value, entered directly by the user."
+    },
+    "tier": "advanced",
+    "name": "custom_offsite_h2_emissions_kg_per_kg",
+    "path": [
+      "advanced",
+      "hydrogen_bounds",
+      "custom_offsite_h2_emissions_kg_per_kg"
+    ],
+    "engineField": "customOffsiteH2EmissionsKgPerKg"
+  },
+  {
+    "cell": "B76",
+    "label": "H₂ On-Site Emissions (custom)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/kg",
+    "precision": 2,
+    "group": "Hydrogen bounds",
+    "tooltip": "Used only when H₂ Emissions Bound is set to \"Enter Custom Value Below\" and % on-site H₂ production is > 0. Shared by both Scope 1 and Scope 2 (matches the source workbook, which uses one custom cell for both).",
+    "source": {
+      "kind": "derived",
+      "note": "Custom override value, entered directly by the user."
+    },
+    "tier": "advanced",
+    "name": "custom_onsite_h2_emissions_kg_per_kg",
+    "path": [
+      "advanced",
+      "hydrogen_bounds",
+      "custom_onsite_h2_emissions_kg_per_kg"
+    ],
+    "engineField": "customOnsiteH2EmissionsKgPerKg"
+  },
+  {
+    "cell": "B80",
+    "label": "Coke",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 204,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of coke.",
+    "source": {
+      "kind": "measured",
+      "citation": "Germeshuizen & Blom (2013)"
+    },
+    "tier": "advanced",
+    "name": "coke_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "coke_price"
+    ],
+    "engineField": "cokePrice"
+  },
+  {
+    "cell": "B81",
+    "label": "Coal",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 105,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of coal.",
+    "source": {
+      "kind": "measured",
+      "citation": "Germeshuizen & Blom (2013)"
+    },
+    "tier": "advanced",
+    "name": "coal_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "coal_price"
+    ],
+    "engineField": "coalPrice"
+  },
+  {
+    "cell": "B82",
+    "label": "Lump Ore",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 102,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of lump iron ore.",
+    "source": {
+      "kind": "measured",
+      "citation": "Germeshuizen & Blom (2013)"
+    },
+    "tier": "advanced",
+    "name": "lump_ore_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "lump_ore_price"
+    ],
+    "engineField": "lumpOrePrice"
+  },
+  {
+    "cell": "B83",
+    "label": "Sintered Ore",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 163.2,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of sintered iron ore.",
+    "source": {
+      "kind": "measured",
+      "citation": "Germeshuizen & Blom (2013)",
+      "note": "Assumed same cost as BF-grade pellets."
+    },
+    "tier": "advanced",
+    "name": "sintered_ore_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "sintered_ore_price"
+    ],
+    "engineField": "sinteredOrePrice"
+  },
+  {
+    "cell": "B84",
+    "label": "Pelletized Iron Ore (BF Grade)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 163.2,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of BF-grade iron-ore pellets.",
+    "source": {
+      "kind": "measured",
+      "citation": "Germeshuizen & Blom (2013)"
+    },
+    "tier": "advanced",
+    "name": "bf_grade_pellet_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "bf_grade_pellet_price"
+    ],
+    "engineField": "bfGradePelletPrice"
+  },
+  {
+    "cell": "B85",
+    "label": "Pelletized Iron Ore (DRI Grade)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 195.84,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of DRI-grade iron-ore pellets.",
+    "source": {
+      "kind": "derived",
+      "note": "Derived from the BF-grade pellet price plus the user-adjustable DR-grade premium (B22)."
+    },
+    "tier": "advanced",
+    "name": "dr_grade_pellet_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "dr_grade_pellet_price"
+    ],
+    "engineField": "drGradePelletPrice"
+  },
+  {
+    "cell": "B86",
+    "label": "Scrap Steel",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 258.4,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of scrap steel.",
+    "source": {
+      "kind": "measured",
+      "citation": "Germeshuizen & Blom (2013)"
+    },
+    "tier": "advanced",
+    "name": "scrap_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "scrap_price"
+    ],
+    "engineField": "scrapPrice"
+  },
+  {
+    "cell": "B87",
+    "label": "Limestone / Fluxes",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 54.4,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of limestone and fluxes.",
+    "source": {
+      "kind": "measured",
+      "citation": "Germeshuizen & Blom (2013)"
+    },
+    "tier": "advanced",
+    "name": "limestone_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "limestone_price"
+    ],
+    "engineField": "limestonePrice"
+  },
+  {
+    "cell": "B88",
+    "label": "Burnt Lime",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 120,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of burnt lime.",
+    "source": {
+      "kind": "assumption",
+      "note": "Assumed 100% CaO."
+    },
+    "tier": "advanced",
+    "name": "burnt_lime_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "burnt_lime_price"
+    ],
+    "engineField": "burntLimePrice"
+  },
+  {
+    "cell": "B89",
+    "label": "Burnt Doloma",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 150,
+    "unit": "$/ton",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of burnt doloma.",
+    "source": {
+      "kind": "assumption",
+      "note": "Assumed 1:1 molar ratio of CaO:MgO."
+    },
+    "tier": "advanced",
+    "name": "burnt_doloma_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "burnt_doloma_price"
+    ],
+    "engineField": "burntDolomaPrice"
+  },
+  {
+    "cell": "B90",
+    "label": "Oxygen",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.15,
+    "unit": "$/NM³",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of oxygen.",
+    "source": {
+      "kind": "measured",
+      "citation": "Intratec",
+      "note": "Dollar-year not reported by Intratec; assumed 2018 (most recent data point)."
+    },
+    "tier": "advanced",
+    "name": "oxygen_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "oxygen_price"
+    ],
+    "engineField": "oxygenPrice"
+  },
+  {
+    "cell": "B91",
+    "label": "Natural Gas (energy)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 6.45,
+    "unit": "$/MMBtu",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of natural gas per MMBtu.",
+    "source": {
+      "kind": "measured",
+      "citation": "Henry Hub 2022 Price (EIA)"
+    },
+    "tier": "advanced",
+    "name": "natural_gas_price_per_mmbtu",
+    "path": [
+      "advanced",
+      "material_prices",
+      "natural_gas_price_per_mmbtu"
+    ],
+    "engineField": "naturalGasPricePerMmbtu"
+  },
+  {
+    "cell": "B92",
+    "label": "Natural Gas (electricity-equiv.)",
+    "control": "numeric",
+    "readOnly": true,
+    "defaultValue": 0.022,
+    "unit": "$/kWh",
+    "precision": 4,
+    "group": "Material prices",
+    "tooltip": "Read-only: this cell is a unit-conversion formula in the source workbook (=Natural Gas $/MMBtu ÷ energy-content constant), not a free input. It has no effect on any pathway result, so it cannot be edited here.",
+    "source": {
+      "kind": "derived"
+    },
+    "tier": "advanced",
+    "name": "natural_gas_electricity_equiv",
+    "path": [
+      "advanced",
+      "material_prices",
+      "natural_gas_electricity_equiv"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B93",
+    "label": "Natural Gas (mass)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 305.6872,
+    "unit": "$/ton",
+    "precision": 4,
+    "group": "Material prices",
+    "tooltip": "Price of natural gas per ton.",
+    "source": {
+      "kind": "derived",
+      "note": "Approximates natural gas as 100% methane (CH4) based on LHV."
+    },
+    "tier": "advanced",
+    "name": "natural_gas_price_per_ton",
+    "path": [
+      "advanced",
+      "material_prices",
+      "natural_gas_price_per_ton"
+    ],
+    "engineField": "naturalGasPricePerTon"
+  },
+  {
+    "cell": "B94",
+    "label": "Electricity (Conventional)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.0832,
+    "unit": "$/kWh",
+    "precision": 4,
+    "group": "Material prices",
+    "tooltip": "Price of conventional electricity.",
+    "source": {
+      "kind": "measured",
+      "citation": "2022 Industrial Average (EIA)"
+    },
+    "tier": "advanced",
+    "name": "electricity_conventional_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "electricity_conventional_price"
+    ],
+    "engineField": "electricityConventionalPrice"
+  },
+  {
+    "cell": "B95",
+    "label": "Electricity (Green)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.0998,
+    "unit": "$/kWh",
+    "precision": 4,
+    "group": "Material prices",
+    "tooltip": "Price of green electricity.",
+    "source": {
+      "kind": "derived",
+      "note": "Derived from the conventional electricity price plus the user-adjustable green-electricity premium (B17)."
+    },
+    "tier": "advanced",
+    "name": "electricity_green_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "electricity_green_price"
+    ],
+    "engineField": "electricityGreenPrice"
+  },
+  {
+    "cell": "B96",
+    "label": "Hydrogen (weighted cost)",
+    "control": "numeric",
+    "readOnly": true,
+    "defaultValue": 5.2884,
+    "unit": "$/kg",
+    "precision": 4,
+    "group": "Material prices",
+    "tooltip": "Read-only: this is the blended on-site/off-site hydrogen cost, computed live by the engine from the H₂ production method, cost bound, and % on-site production inputs. It is not itself a free input, so it cannot be edited here. Change the underlying H₂ inputs to affect it.",
+    "source": {
+      "kind": "derived"
+    },
+    "tier": "advanced",
+    "name": "hydrogen_weighted_cost",
+    "path": [
+      "advanced",
+      "material_prices",
+      "hydrogen_weighted_cost"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B97",
+    "label": "Electrodes",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 3.6667,
+    "unit": "$/kg",
+    "precision": 4,
+    "group": "Material prices",
+    "tooltip": "Price of EAF/BOF electrodes.",
+    "source": {
+      "kind": "measured",
+      "citation": "FRC Global (2021)"
+    },
+    "tier": "advanced",
+    "name": "electrodes_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "electrodes_price"
+    ],
+    "engineField": "electrodesPrice"
+  },
+  {
+    "cell": "B98",
+    "label": "Soderberg Electrodes (ESF)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.43,
+    "unit": "$/kg",
+    "precision": 2,
+    "group": "Material prices",
+    "tooltip": "Price of Soderberg electrodes used in the ESF.",
+    "source": {
+      "kind": "literature",
+      "citation": "Cavaliere et al. (2022)"
+    },
+    "tier": "advanced",
+    "name": "soderberg_electrodes_price",
+    "path": [
+      "advanced",
+      "material_prices",
+      "soderberg_electrodes_price"
+    ],
+    "engineField": "soderbergElectrodesPrice"
+  },
+  {
+    "cell": "B103",
+    "label": "Coke",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 3257,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Scope 1 emission factor for coke.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11",
+      "note": "Assumed 0.889 tC/tCoke."
+    },
+    "tier": "advanced",
+    "name": "coke_scope1",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "coke_scope1"
+    ],
+    "engineField": "cokeScope1"
+  },
+  {
+    "cell": "B104",
+    "label": "Coal",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 2953,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Scope 1 emission factor for coal.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11",
+      "note": "BF injection coal; assumed 0.806 tC/tCoal."
+    },
+    "tier": "advanced",
+    "name": "coal_scope1",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "coal_scope1"
+    ],
+    "engineField": "coalScope1"
+  },
+  {
+    "cell": "B105",
+    "label": "Iron Ore",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 37,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Scope 1 emission factor for iron ore.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "iron_ore_scope1",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "iron_ore_scope1"
+    ],
+    "engineField": "ironOreScope1"
+  },
+  {
+    "cell": "B106",
+    "label": "Limestone",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 440,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Scope 1 emission factor for limestone.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "limestone_scope1",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "limestone_scope1"
+    ],
+    "engineField": "limestoneScope1"
+  },
+  {
+    "cell": "B107",
+    "label": "Natural Gas (energy)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 52.91,
+    "unit": "kg CO₂/MMBtu",
+    "precision": 2,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Scope 1 emission factor for natural gas per MMBtu.",
+    "source": {
+      "kind": "measured",
+      "citation": "EIA Carbon Dioxide Coefficients"
+    },
+    "tier": "advanced",
+    "name": "natural_gas_scope1_per_mmbtu",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "natural_gas_scope1_per_mmbtu"
+    ],
+    "engineField": "naturalGasScope1PerMmbtu"
+  },
+  {
+    "cell": "B108",
+    "label": "Natural Gas (electricity-equiv.)",
+    "control": "numeric",
+    "readOnly": true,
+    "defaultValue": 0.1806,
+    "unit": "kg CO₂/kWh",
+    "precision": 4,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Read-only: this cell is a unit-conversion formula in the source workbook (=Natural Gas Scope 1 per MMBtu ÷ energy-content constant), not a free input. It has no effect on any pathway result, so it cannot be edited here.",
+    "source": {
+      "kind": "derived"
+    },
+    "tier": "advanced",
+    "name": "natural_gas_electricity_equiv",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "natural_gas_electricity_equiv"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B109",
+    "label": "Natural Gas (mass)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 2507.5829,
+    "unit": "kg CO₂/ton",
+    "precision": 4,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Scope 1 emission factor for natural gas per ton.",
+    "source": {
+      "kind": "derived",
+      "note": "Approximates natural gas as 100% methane (CH4) for LHV."
+    },
+    "tier": "advanced",
+    "name": "natural_gas_scope1_per_ton",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "natural_gas_scope1_per_ton"
+    ],
+    "engineField": "naturalGasScope1PerTon"
+  },
+  {
+    "cell": "B110",
+    "label": "EAF/BOF Electrodes",
+    "control": "numeric",
+    "readOnly": true,
+    "defaultValue": 3.663,
+    "unit": "kg CO₂/kg",
+    "precision": 3,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Read-only: the source workbook never actually references this cell. Every EAF/BOF block computes its own Electrodes Scope 1 factor as the Electrodes price (above) ÷ 1000 instead, a quirk of the original model preserved for fidelity. Since the real formula ignores this cell, editing it here would be misleading, so it cannot be edited.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "eaf_bof_electrodes",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "eaf_bof_electrodes"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B111",
+    "label": "Hydrogen (on-site)",
+    "control": "numeric",
+    "readOnly": true,
+    "defaultValue": 0,
+    "unit": "kg CO₂/kg",
+    "precision": 2,
+    "group": "Scope 1 emissions factors",
+    "tooltip": "Read-only: this is the blended on-site hydrogen Scope 1 factor, computed live by the engine from the H₂ On-Site Production Method and Emissions Bound inputs. It is not itself a free input, so it cannot be edited here. Change the underlying H₂ inputs to affect it.",
+    "source": {
+      "kind": "derived"
+    },
+    "tier": "advanced",
+    "name": "hydrogen_on_site",
+    "path": [
+      "advanced",
+      "scope_1_emissions_factors",
+      "hydrogen_on_site"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B113",
+    "label": "Electricity (Conventional)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.39,
+    "unit": "kg CO₂/kWh",
+    "precision": 2,
+    "group": "Scope 2 emissions factors",
+    "tooltip": "Scope 2 emission factor for conventional electricity.",
+    "source": {
+      "kind": "measured",
+      "citation": "US Average 2022, EIA (Table 7: Electric Power Industry Emissions Estimates)"
+    },
+    "tier": "advanced",
+    "name": "electricity_conventional_scope2",
+    "path": [
+      "advanced",
+      "scope_2_emissions_factors",
+      "electricity_conventional_scope2"
+    ],
+    "engineField": "electricityConventionalScope2"
+  },
+  {
+    "cell": "B114",
+    "label": "Electricity (Green)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/kWh",
+    "precision": 2,
+    "group": "Scope 2 emissions factors",
+    "tooltip": "Scope 2 emission factor for green electricity.",
+    "source": {
+      "kind": "assumption"
+    },
+    "tier": "advanced",
+    "name": "electricity_green_scope2",
+    "path": [
+      "advanced",
+      "scope_2_emissions_factors",
+      "electricity_green_scope2"
+    ],
+    "engineField": "electricityGreenScope2"
+  },
+  {
+    "cell": "B115",
+    "label": "Hydrogen (on-site)",
+    "control": "numeric",
+    "readOnly": true,
+    "defaultValue": 0,
+    "unit": "kg CO₂/kg",
+    "precision": 2,
+    "group": "Scope 2 emissions factors",
+    "tooltip": "Read-only: this is the blended on-site hydrogen Scope 2 factor, computed live by the engine from the H₂ On-Site Production Method input and the Green Electricity Scope 2 factor for Electrolysis. It is not itself a free input, so it cannot be edited here.",
+    "source": {
+      "kind": "derived"
+    },
+    "tier": "advanced",
+    "name": "hydrogen_on_site",
+    "path": [
+      "advanced",
+      "scope_2_emissions_factors",
+      "hydrogen_on_site"
+    ],
+    "engineField": null
+  },
+  {
+    "cell": "B117",
+    "label": "Coke",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 224,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for coke.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "coke_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "coke_scope3"
+    ],
+    "engineField": "cokeScope3"
+  },
+  {
+    "cell": "B118",
+    "label": "Burnt Lime",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 950,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for burnt lime.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "burnt_lime_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "burnt_lime_scope3"
+    ],
+    "engineField": "burntLimeScope3"
+  },
+  {
+    "cell": "B119",
+    "label": "Burnt Doloma",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 1100,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for burnt doloma.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "burnt_doloma_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "burnt_doloma_scope3"
+    ],
+    "engineField": "burntDolomaScope3"
+  },
+  {
+    "cell": "B120",
+    "label": "Iron Ore",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for iron ore.",
+    "source": {
+      "kind": "assumption",
+      "note": "No Scope 3 emissions associated with mining (ore, limestone, coal) or natural-gas extraction."
+    },
+    "tier": "advanced",
+    "name": "iron_ore_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "iron_ore_scope3"
+    ],
+    "engineField": "ironOreScope3"
+  },
+  {
+    "cell": "B121",
+    "label": "Limestone",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for limestone.",
+    "tier": "advanced",
+    "name": "limestone_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "limestone_scope3"
+    ],
+    "engineField": "limestoneScope3"
+  },
+  {
+    "cell": "B122",
+    "label": "Natural Gas",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for natural gas.",
+    "tier": "advanced",
+    "name": "natural_gas_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "natural_gas_scope3"
+    ],
+    "engineField": "naturalGasScope3"
+  },
+  {
+    "cell": "B123",
+    "label": "Coal",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for coal.",
+    "tier": "advanced",
+    "name": "coal_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "coal_scope3"
+    ],
+    "engineField": "coalScope3"
+  },
+  {
+    "cell": "B124",
+    "label": "Pelletized Iron Ore (BF Grade)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 137,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for BF-grade iron-ore pellets.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "bf_grade_pellet_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "bf_grade_pellet_scope3"
+    ],
+    "engineField": "bfGradePelletScope3"
+  },
+  {
+    "cell": "B125",
+    "label": "Pelletized Iron Ore (DRI Grade)",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 187.69,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for DRI-grade iron-ore pellets.",
+    "source": {
+      "kind": "derived",
+      "note": "Derived from the BF-grade pellet Scope 3 factor plus the user-adjustable beneficiation increase (B23)."
+    },
+    "tier": "advanced",
+    "name": "dr_grade_pellet_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "dr_grade_pellet_scope3"
+    ],
+    "engineField": "drGradePelletScope3"
+  },
+  {
+    "cell": "B126",
+    "label": "Sinter",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 262,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for sinter.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "sinter_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "sinter_scope3"
+    ],
+    "engineField": "sinterScope3"
+  },
+  {
+    "cell": "B127",
+    "label": "Scrap",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for scrap.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "scrap_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "scrap_scope3"
+    ],
+    "engineField": "scrapScope3"
+  },
+  {
+    "cell": "B128",
+    "label": "EAF/BOF Electrodes",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 650,
+    "unit": "kg CO₂/ton",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for EAF/BOF electrodes.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "eaf_bof_electrodes_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "eaf_bof_electrodes_scope3"
+    ],
+    "engineField": "eafBofElectrodesScope3"
+  },
+  {
+    "cell": "B129",
+    "label": "Oxygen",
+    "control": "numeric",
+    "min": 0,
+    "defaultValue": 0.355,
+    "unit": "kg CO₂/NM³",
+    "precision": 3,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Scope 3 emission factor for oxygen.",
+    "source": {
+      "kind": "measured",
+      "citation": "WSA CO2 Collection User Guide V11"
+    },
+    "tier": "advanced",
+    "name": "oxygen_scope3",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "oxygen_scope3"
+    ],
+    "engineField": "oxygenScope3"
+  },
+  {
+    "cell": "B130",
+    "label": "Hydrogen (off-site)",
+    "control": "numeric",
+    "readOnly": true,
+    "defaultValue": 0,
+    "unit": "kg CO₂/kg",
+    "precision": 2,
+    "group": "Scope 3 emissions factors",
+    "tooltip": "Read-only: this is the blended off-site hydrogen Scope 3 factor, computed live by the engine from the H₂ Off-Site Production Method and Emissions Bound inputs. It is not itself a free input, so it cannot be edited here. Change the underlying H₂ inputs to affect it.",
+    "source": {
+      "kind": "derived"
+    },
+    "tier": "advanced",
+    "name": "hydrogen_off_site",
+    "path": [
+      "advanced",
+      "scope_3_emissions_factors",
+      "hydrogen_off_site"
+    ],
+    "engineField": null
+  }
+]
