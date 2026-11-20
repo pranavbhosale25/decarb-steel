@@ -17,6 +17,12 @@ export function AdvancedInputs({ state, onChange }: Props) {
         if (specs.length === 0) return null;
         return (
           <CollapsibleSection key={group} title={groupTitle(group, specs.length)} level={2}>
+            {group === 'Carbon capture' ? (
+              <p className="sheet-section__desc">
+                Electricity and non-electric operating cost apply to both BF and NG-DRI capture.
+                Values are per tonne of CO₂ captured. BF capture rate and off-gas share are in Base inputs.
+              </p>
+            ) : null}
             <div className="input-grid">
               {specs.map(spec => (
                 <InputControl

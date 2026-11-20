@@ -25,6 +25,7 @@ function App() {
   /** The exact input state `results` was computed from — the staleness baseline. */
   const [calculatedFrom, setCalculatedFrom] = useState<InputState | null>(null);
   const [view, setView] = useState<View>('main');
+  const [calculationError, setCalculationError] = useState<string | null>(null);
 
   const handleChange = useCallback((cell: string, value: InputValue) => {
     setState(prev => ({ ...prev, [cell]: value }));
@@ -40,10 +41,14 @@ function App() {
   const resolvedInputs = useMemo(() => resolveInputs(state), [state]);
 
   const runCalculation = useCallback(() => {
-    const next = calculate(resolvedInputs);
-    setResults(next);
-    setCalculatedFrom(state);
-    return next;
+    try {
+      const next = calculate(resolvedInputs);
+      setResults(next);
+      setCalculatedFrom(state);
+      setCalculationError(null);
+    } catch (error) {
+      setCalculationError(error instanceof Error ? error.message : 'Calculation failed. Please review the inputs.');
+    }
   }, [resolvedInputs, state]);
 
   const handleViewResults = useCallback(() => {
@@ -158,6 +163,8 @@ function App() {
             {isStale ? <span className="app__view-dot" aria-hidden="true" /> : null}
           </button>
         </div>
+
+        {calculationError ? <p role="alert" className="stale-banner">{calculationError}</p> : null}
 
         {results === null ? (
           <section className="results-placeholder" aria-label="Results (coming soon)">

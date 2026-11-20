@@ -1,4 +1,5 @@
 import type { Tier1InputSpec, AdvancedInputSpec, AnyInputSpec } from '../types/inputs';
+import { DEFAULT_CCS_ASSUMPTIONS } from '../engine/constants/carbonCapture';
 
 /**
  * Input configuration for decarbSTEEL, derived from
@@ -582,18 +583,52 @@ export const ADVANCED_INPUTS: readonly AdvancedInputSpec[] = [
   },
   {
     cell: 'B44',
-    label: 'CO₂ Capture Rate',
+    label: 'DRI CO₂ Capture Rate',
     control: 'numeric',
     min: 0,
     max: 1,
     defaultValue: 0.9,
     precision: 2,
-    group: 'Process assumptions',
-    tooltip: 'CO₂ capture rate for the DRI-route capture unit.',
+    group: 'Carbon capture',
+    tooltip: 'CO₂ capture rate for the DRI-route capture unit. The BF capture rate and off-gas share are configured in Base inputs.',
     source: {
       kind: 'literature',
       citation: 'Benavides et al. (2024)',
     },
+  },
+  {
+    cell: 'CCS_ELECTRICITY',
+    label: 'CCS electricity requirement',
+    control: 'numeric',
+    min: 0,
+    step: 1,
+    defaultValue: DEFAULT_CCS_ASSUMPTIONS.electricityKwhPerTco2,
+    unit: 'kWh/tCO₂ captured',
+    precision: 2,
+    group: 'Carbon capture',
+    tooltip: 'Electricity consumed per tonne of CO₂ captured. Applies to both BF and NG-DRI capture, for both pellet grades. Electricity price and Scope 2 emissions follow the selected electricity supply. The workbook embeds the default 390 in these formulas; the cells contain total electricity demand, rather than standalone inputs.',
+    source: { kind: 'assumption', citation: 'decarbSTEEL v5 workbook', note: 'Original default: 390 kWh per tonne of CO₂ captured.' },
+    excelReferences: [
+      { sheet: '1. Blast Furnace', cell: 'C30' },
+      { sheet: '2. Direct Reduction', cell: 'C23, C87' },
+    ],
+  },
+  {
+    cell: 'CCS_OPERATING_COST',
+    label: 'CCS non-electric operating cost',
+    control: 'numeric',
+    min: 0,
+    step: 0.1,
+    defaultValue: DEFAULT_CCS_ASSUMPTIONS.operatingCostUsdPerTco2,
+    unit: '$/tCO₂ captured',
+    precision: 2,
+    group: 'Carbon capture',
+    tooltip: 'Non-electric capture operating cost per tonne of CO₂ captured, shared by BF and NG-DRI capture. Electricity and capture-unit capital and maintenance costs are accounted for separately. The workbook divides 12.90 by 1,000 in these cells to convert $/tonne into $/kg; enter the value per tonne here.',
+    source: { kind: 'assumption', citation: 'decarbSTEEL v5 workbook', note: 'Original default: $12.90 per tonne of CO₂ captured. This is not the total CCS cost.' },
+    excelReferences: [
+      { sheet: '1. Blast Furnace', cell: 'D31' },
+      { sheet: '2. Direct Reduction', cell: 'D24, D88' },
+    ],
   },
   {
     cell: 'B46',
@@ -1475,6 +1510,7 @@ export const ADVANCED_GROUP_ORDER = [
   'Plant & cost',
   'Material prices',
   'Process assumptions',
+  'Carbon capture',
   'Hydrogen bounds',
   'Scope 1 emissions factors',
   'Scope 2 emissions factors',

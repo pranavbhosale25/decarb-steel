@@ -19,12 +19,19 @@ export interface InputSource {
   readonly note?: string;
 }
 
+export interface ExcelReference {
+  readonly sheet: string;
+  readonly cell: string;
+}
+
 interface BaseInputSpec {
   readonly cell: string;
   readonly label: string;
   readonly unit?: string;
   readonly tooltip: string;
   readonly source?: InputSource;
+  /** Explicit locations for assumptions shared by more than one sheet. */
+  readonly excelReferences?: readonly ExcelReference[];
 }
 
 export interface SliderInputSpec extends BaseInputSpec {
@@ -77,6 +84,7 @@ export type AdvancedGroup =
   | 'Scope 2 emissions factors'
   | 'Scope 3 emissions factors'
   | 'Process assumptions'
+  | 'Carbon capture'
   | 'Hydrogen bounds';
 
 /** Advanced inputs extend the base union with a required group assignment. */

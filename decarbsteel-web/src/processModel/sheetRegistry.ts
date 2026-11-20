@@ -358,7 +358,7 @@ export const SHEET_REGISTRY: readonly SheetSpec[] = [
     group: 'Cost & Emissions',
     description:
       'Cost and emissions of hot metal from the blast furnace, for each way of running it: conventional, with carbon capture, with a scrap or DRI burden, and with hydrogen injection.',
-    inputCells: ['B16', 'B31', 'B37', 'B38'],
+    inputCells: ['B16', 'B31', 'B37', 'B38', 'CCS_ELECTRICITY', 'CCS_OPERATING_COST'],
     build: pm => {
       const bf = pm.blastFurnace;
       return [
@@ -379,7 +379,7 @@ export const SHEET_REGISTRY: readonly SheetSpec[] = [
     group: 'Cost & Emissions',
     description:
       'Cost and emissions of producing DRI, for each of the six reduction routes and both pellet grades. These feed every downstream route that consumes DRI — the EAF directly, the ESF, or the blast furnace as a burden.',
-    inputCells: ['B16', 'B44', 'B50'],
+    inputCells: ['B16', 'B44', 'B50', 'CCS_ELECTRICITY', 'CCS_OPERATING_COST'],
     build: pm => [
       driVariantSection('DRI production — BF-Grade pellets', pm.directReduction.bfGrade),
       driVariantSection('DRI production — DR-Grade pellets', pm.directReduction.drGrade),
@@ -440,7 +440,7 @@ export const SHEET_REGISTRY: readonly SheetSpec[] = [
     group: 'Production Cost',
     description:
       'Annualised capital, maintenance and labour for each of the 18 plant configurations. Equipment is sized from live mass-balance quantities — how much CO₂ is captured, how much DRI or ESF hot metal is consumed — so these move with the process inputs, not just with the cost inputs.',
-    inputCells: ['PC_B30', 'PC_B31', 'PC_B33', 'PC_B34', 'B3', 'B5', 'B11', 'B12', 'B13'],
+    inputCells: ['PC_B30', 'PC_B31', 'PC_B33', 'PC_B34', 'B3', 'B5', 'B11', 'B12', 'B13', 'B37', 'B38', 'B44'],
     build: pm => {
       const rows = Object.keys(pm.productionCost.byConfigRow).map(Number).sort((a, b) => a - b);
       const s = pm.productionCost.sizing;
@@ -457,7 +457,7 @@ export const SHEET_REGISTRY: readonly SheetSpec[] = [
         },
         {
           title: 'Equipment sizing quantities',
-          description: 'The live values that size the capital equipment above.',
+          description: 'The live values that size the capital equipment above. Capture rate and off-gas share change capture-unit sizing. CCS electricity and non-electric operating cost change variable costs on sheets 1 and 2, rather than the capital, maintenance or labour components shown here.',
           rows: [
             { label: 'BOF hot metal', values: [s.bofHotMetalMassTonsPerTls], unit: 't/tLS', precision: 4 },
             { label: 'BF DRI burden', values: [s.bfDriMassTonsPerThm], unit: 't/tHM', precision: 4 },

@@ -9,6 +9,7 @@
  * this sheet is independently verifiable against cached values.
  */
 import type { MaterialPrices } from '../constants/materialPrices.ts';
+import { DEFAULT_CCS_ASSUMPTIONS } from '../constants/carbonCapture.ts';
 import { rollupMaterials, type MaterialRollup } from './materialsCostHelper.ts';
 
 export type PelletGrade = 'BF-Grade' | 'DR-Grade';
@@ -70,17 +71,19 @@ export function computeDriNgCcs(
   reformerGasQty: number,
   finalNgQty: number,
   captureRate: number, // Model Inputs & Outputs!B44
+  electricityKwhPerTco2: number = DEFAULT_CCS_ASSUMPTIONS.electricityKwhPerTco2,
+  operatingCostUsdPerTco2: number = DEFAULT_CCS_ASSUMPTIONS.operatingCostUsdPerTco2,
 ): MaterialRollup {
   const electricityPrice = greenElectricity ? p.electricityGreenPrice : p.electricityConventionalPrice;
   const electricityScope2 = greenElectricity ? p.electricityGreenScope2 : p.electricityConventionalScope2;
 
   const ngCost = reformerGasQty * (p.naturalGasPricePerTon / 1000); // C41
   const scope1AfterCapture = finalNgQty * (1 - captureRate); // D41
-  const electricityForCaptureQty = (390 * finalNgQty * captureRate) / 1000; // C23
+  const electricityForCaptureQty = (electricityKwhPerTco2 * finalNgQty * captureRate) / 1000; // C23/C87
   const electricityCost = electricityForCaptureQty * electricityPrice; // C42
   const electricityScope2Contribution = electricityForCaptureQty * electricityScope2; // E42
   const co2CapturedKg = captureRate * finalNgQty; // C24
-  const ccsOpexCost = co2CapturedKg * 0.0129; // C43 (D24 = 12.9/1000)
+  const ccsOpexCost = co2CapturedKg * (operatingCostUsdPerTco2 / 1000); // C43/C107; D24/D88 convert $/t to $/kg
 
   return addToBase(base, {
     variableCost: ngCost + electricityCost + ccsOpexCost,

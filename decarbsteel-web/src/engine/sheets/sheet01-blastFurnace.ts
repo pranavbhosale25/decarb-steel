@@ -17,6 +17,7 @@
 import type { MaterialPrices } from '../constants/materialPrices.ts';
 import { MW } from '../constants/molecularWeights.ts';
 import { rollupMaterials, type MaterialRollup } from './materialsCostHelper.ts';
+import { DEFAULT_CCS_ASSUMPTIONS } from '../constants/carbonCapture.ts';
 
 export interface BfBlockResult extends MaterialRollup {}
 
@@ -61,18 +62,20 @@ export function computeBfWithCcs(
   greenElectricity: boolean,
   captureRate: number, // Model Inputs & Outputs!B37
   offGasToCaptureShare: number, // Model Inputs & Outputs!B38
+  electricityKwhPerTco2: number = DEFAULT_CCS_ASSUMPTIONS.electricityKwhPerTco2,
+  operatingCostUsdPerTco2: number = DEFAULT_CCS_ASSUMPTIONS.operatingCostUsdPerTco2,
 ): BfBlockResult {
   const electricityPrice = greenElectricity ? p.electricityGreenPrice : p.electricityConventionalPrice;
   const electricityScope2 = greenElectricity ? p.electricityGreenScope2 : p.electricityConventionalScope2;
   const captureFraction = captureRate * offGasToCaptureShare; // E30
 
-  const electricityForCaptureKwh = (390 * base.scope1 * captureFraction) / 1000; // C30
+  const electricityForCaptureKwh = (electricityKwhPerTco2 * base.scope1 * captureFraction) / 1000; // C30
   const co2CapturedKg = captureFraction * base.scope1; // C31
 
   const capturedScope1 = base.scope1 * (1 - captureFraction); // D35
   const captureElectricityCost = electricityForCaptureKwh * electricityPrice; // C36
   const captureElectricityScope2 = electricityScope2 * electricityForCaptureKwh; // E36
-  const ccsOpexCost = co2CapturedKg * 0.0129; // C37 (D31 = 12.9/1000 $/kg captured)
+  const ccsOpexCost = co2CapturedKg * (operatingCostUsdPerTco2 / 1000); // C37; D31 converts $/t to $/kg
 
   return {
     variableCost: base.variableCost + captureElectricityCost + ccsOpexCost,

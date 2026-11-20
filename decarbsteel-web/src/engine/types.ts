@@ -7,6 +7,7 @@ import type { MaterialPrices } from './constants/materialPrices.ts';
 import type { ProcessModel } from './processModel.ts';
 import type { CapexScenarios } from './sheets/sheet06-productionCost.ts';
 import { DEFAULT_CAPEX_SCENARIOS } from './sheets/sheet06-productionCost.ts';
+import { DEFAULT_CCS_ASSUMPTIONS } from './constants/carbonCapture.ts';
 
 /**
  * Strongly-typed engine inputs. Note 'MAX' sentinels on scrapRatioInBf/driRatioInBf
@@ -52,9 +53,7 @@ export interface EngineInputs {
   /** B70 — % on-site H2 production (0-1) */
   onsiteH2Share: number;
 
-  // --- Advanced inputs not yet wired to the UI (App.tsx's AdvancedInputs component
-  // covers these cells, but resolveInputs.ts doesn't read them into EngineInputs
-  // yet) — defaulted to the workbook baseline via DEFAULT_ADVANCED_INPUTS below.
+  // Advanced process assumptions, resolved from UI state with workbook defaults.
   /** B3 — Maintenance Rate */
   maintenanceRate: number;
   /** B26 — Carbon Content of Steel */
@@ -74,6 +73,10 @@ export interface EngineInputs {
    *  happen to share the same 0.9 default, which made an earlier bug (reusing B37
    *  for both) invisible until a scenario changed B37 without touching B44. */
   driCcsCaptureRate: number;
+  /** Sheet 1 C30 and sheet 2 C23/C87: electricity per tonne of CO2 captured. */
+  ccsElectricityKwhPerTco2: number;
+  /** Sheet 1 D31 and sheet 2 D24/D88: non-electric operating cost per tonne captured. */
+  ccsOperatingCostUsdPerTco2: number;
   /** B47 — DRI Shaft Temperature (K) */
   shaftTempK: number;
   /** B48 — H2 Feed Ratio */
@@ -103,8 +106,7 @@ export interface EngineInputs {
   materialPrices: MaterialPrices;
 }
 
-/** Workbook-default values for the advanced inputs above, for use until resolveInputs.ts
- * reads them from the UI's AdvancedInputs state. */
+/** Workbook-default values used when advanced inputs are absent from a scenario. */
 export const DEFAULT_ADVANCED_INPUTS = {
   maintenanceRate: 0.045,
   pctCInSteel: 0.001,
@@ -114,6 +116,8 @@ export const DEFAULT_ADVANCED_INPUTS = {
   metallizationRate: 0.94,
   cContentDri: 0.02,
   driCcsCaptureRate: 0.9,
+  ccsElectricityKwhPerTco2: DEFAULT_CCS_ASSUMPTIONS.electricityKwhPerTco2,
+  ccsOperatingCostUsdPerTco2: DEFAULT_CCS_ASSUMPTIONS.operatingCostUsdPerTco2,
   shaftTempK: 1073,
   h2FeedRatio: 4.75,
   esfDriFeedTemp: 'Hot' as const,

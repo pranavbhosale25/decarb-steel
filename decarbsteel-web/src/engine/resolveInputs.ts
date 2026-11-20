@@ -109,6 +109,8 @@ export function resolveInputs(state: InputState): EngineInputs {
     metallizationRate: num(state, 'B41', DEFAULT_ADVANCED_INPUTS.metallizationRate),
     cContentDri: num(state, 'B42', DEFAULT_ADVANCED_INPUTS.cContentDri),
     driCcsCaptureRate: num(state, 'B44', DEFAULT_ADVANCED_INPUTS.driCcsCaptureRate),
+    ccsElectricityKwhPerTco2: num(state, 'CCS_ELECTRICITY', DEFAULT_ADVANCED_INPUTS.ccsElectricityKwhPerTco2),
+    ccsOperatingCostUsdPerTco2: num(state, 'CCS_OPERATING_COST', DEFAULT_ADVANCED_INPUTS.ccsOperatingCostUsdPerTco2),
     shaftTempK: num(state, 'B47', DEFAULT_ADVANCED_INPUTS.shaftTempK),
     h2FeedRatio: num(state, 'B48', DEFAULT_ADVANCED_INPUTS.h2FeedRatio),
     esfDriFeedTemp: str(state, 'B54', DEFAULT_ADVANCED_INPUTS.esfDriFeedTemp),

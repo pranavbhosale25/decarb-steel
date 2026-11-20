@@ -61,6 +61,8 @@ function buildDriVariants(
   ngH2Split: ReturnType<typeof computeNgH2Split>,
   h2Energy: ReturnType<typeof computeH2PreheatEnergy>,
   h2Supply: ReturnType<typeof computeH2Supply>,
+  ccsElectricityKwhPerTco2: number,
+  ccsOperatingCostUsdPerTco2: number,
 ): DriVariantSet {
   const base = computeDriBase(p, grade, driYieldPerBasis, greenElectricity);
   const h2MassForReduction = 2 * row88Value;
@@ -72,7 +74,7 @@ function buildDriVariants(
   };
   return {
     ng: computeDriNg(base, p, ngH2Split.reformerGasQty, ngH2Split.finalNgQty),
-    ngCcs: computeDriNgCcs(base, p, greenElectricity, ngH2Split.reformerGasQty, ngH2Split.finalNgQty, driCcsCaptureRate),
+    ngCcs: computeDriNgCcs(base, p, greenElectricity, ngH2Split.reformerGasQty, ngH2Split.finalNgQty, driCcsCaptureRate, ccsElectricityKwhPerTco2, ccsOperatingCostUsdPerTco2),
     h2Elec: computeDriH2ElectricityPreheat(base, p, greenElectricity, ngH2Split.coEquivalent, h2MassForReduction, h2SupplyForSheet02, h2Energy.h2PreheatEnergyLowScenario),
     h2Ng: computeDriH2NgPreheat(base, p, ngH2Split.coEquivalent, h2MassForReduction, h2SupplyForSheet02, h2Energy.ngEquivalentEnergy),
     h2H2: computeDriH2H2Preheat(base, p, ngH2Split.coEquivalent, h2MassForReduction, h2SupplyForSheet02, h2Energy.h2EquivalentEnergy),
@@ -93,6 +95,14 @@ function toMetricSet(rollup: MaterialRollup, capex: number, maintenance: number,
 }
 
 export function calculate(inputs: EngineInputs): EngineResults {
+  for (const [label, value] of [
+    ['CCS electricity requirement', inputs.ccsElectricityKwhPerTco2],
+    ['CCS non-electric operating cost', inputs.ccsOperatingCostUsdPerTco2],
+  ] as const) {
+    if (!Number.isFinite(value) || value < 0) {
+      throw new RangeError(`${label} must be a finite number greater than or equal to zero.`);
+    }
+  }
   const p = inputs.materialPrices;
 
   // --- Level 1: BF operational constraints (resolves MAX sentinels) ---
@@ -148,8 +158,8 @@ export function calculate(inputs: EngineInputs): EngineResults {
   };
 
   // --- Level 4a: DRI variant cost/emissions (sheet 2), both grades ---
-  const driVariantsBf = buildDriVariants(p, 'BF-Grade', driBf.driYieldPerBasis, driBf.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyBf, h2Raw);
-  const driVariantsDr = buildDriVariants(p, 'DR-Grade', driDr.driYieldPerBasis, driDr.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyDr, h2Raw);
+  const driVariantsBf = buildDriVariants(p, 'BF-Grade', driBf.driYieldPerBasis, driBf.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyBf, h2Raw, inputs.ccsElectricityKwhPerTco2, inputs.ccsOperatingCostUsdPerTco2);
+  const driVariantsDr = buildDriVariants(p, 'DR-Grade', driDr.driYieldPerBasis, driDr.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyDr, h2Raw, inputs.ccsElectricityKwhPerTco2, inputs.ccsOperatingCostUsdPerTco2);
 
   // --- Level 4b: ESF variant cost/emissions (sheet 3), both grades ---
   const esfBaseBf = computeEsfBase(p, esfMassBf.massSlagNet, esfMassBf.massFluxTotal, esfMassBf.massCarbonTotal, esfMassBf.massCoGas, esfElecBf, inputs.greenElectricity);
@@ -173,7 +183,7 @@ export function calculate(inputs: EngineInputs): EngineResults {
 
   // --- Level 4c: BF hot-metal sources (sheet 1) ---
   const bfConventional: BfBlockResult = computeBfConventional(p, inputs.cContentOfHotMetal);
-  const bfCcs = computeBfWithCcs(bfConventional, p, inputs.greenElectricity, inputs.bfCcsCaptureRate, inputs.bfOffGasToCaptureShare);
+  const bfCcs = computeBfWithCcs(bfConventional, p, inputs.greenElectricity, inputs.bfCcsCaptureRate, inputs.bfOffGasToCaptureShare, inputs.ccsElectricityKwhPerTco2, inputs.ccsOperatingCostUsdPerTco2);
   const bfScrap = computeBfWithScrap(
     p, inputs.cContentOfHotMetal,
     { cokeQtyPerThm: constraints.scrapBlock.cokeKgPerThm / 1000, limestoneQtyPerThm: constraints.scrapBlock.limestoneKgPerThm / 1000 },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { InputSource } from '../types/inputs';
+import type { ExcelReference, InputSource } from '../types/inputs';
 
 interface Props {
   /** The explanatory text. Can be long: the panel wraps and caps its width. */
@@ -9,10 +9,7 @@ interface Props {
   /** Where the value/default comes from. Rendered muted, below the description. */
   source?: InputSource;
   /** The corresponding location in the original decarbSTEEL workbook. */
-  excelReference?: {
-    sheet: string;
-    cell: string;
-  };
+  excelReferences?: readonly ExcelReference[];
 }
 
 const SOURCE_KIND_LABEL: Record<InputSource['kind'], string> = {
@@ -43,11 +40,12 @@ const GAP = 8;
  * the accordions that hold these controls set `overflow: hidden` for their
  * rounded corners, which would clip an absolutely-positioned panel.
  */
-export function InfoTip({ text, label, source, excelReference }: Props) {
+export function InfoTip({ text, label, source, excelReferences }: Props) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLSpanElement>(null);
   const panelId = useId();
 
   const place = useCallback(() => {
@@ -57,7 +55,12 @@ export function InfoTip({ text, label, source, excelReference }: Props) {
     const width = Math.min(PANEL_MAX_WIDTH, window.innerWidth - VIEWPORT_MARGIN * 2);
     // Prefer anchored to the trigger's left edge, clamped inside the viewport.
     const left = Math.max(VIEWPORT_MARGIN, Math.min(r.left, window.innerWidth - width - VIEWPORT_MARGIN));
-    setPos({ top: r.bottom + GAP, left });
+    const height = panelRef.current?.getBoundingClientRect().height ?? 0;
+    const below = r.bottom + GAP;
+    const top = below + height <= window.innerHeight - VIEWPORT_MARGIN
+      ? below
+      : Math.max(VIEWPORT_MARGIN, r.top - height - GAP);
+    setPos({ top, left });
   }, []);
 
   useLayoutEffect(() => {
@@ -111,12 +114,18 @@ export function InfoTip({ text, label, source, excelReference }: Props) {
       >
         <span aria-hidden="true">ⓘ</span>
       </button>
-      {open && pos ? (
+      {open ? (
         <span
+          ref={panelRef}
           id={panelId}
           role="tooltip"
           className="infotip__panel"
-          style={{ top: pos.top, left: pos.left, maxWidth: PANEL_MAX_WIDTH }}
+          style={{
+            top: pos?.top ?? 0,
+            left: pos?.left ?? 0,
+            visibility: pos ? 'visible' : 'hidden',
+            pointerEvents: pinned ? 'auto' : undefined,
+          }}
         >
           {text}
           {source ? (
@@ -126,16 +135,16 @@ export function InfoTip({ text, label, source, excelReference }: Props) {
               {source.note ? <span className="infotip__source-note"> {source.note}</span> : null}
             </span>
           ) : null}
-          {excelReference ? (
-            <span className="infotip__excel-ref">
+          {excelReferences?.map(reference => (
+            <span className="infotip__excel-ref" key={`${reference.sheet}:${reference.cell}`}>
               <span className="infotip__excel-ref-row">
-                <span className="infotip__excel-ref-label">Sheet:</span> {excelReference.sheet}
+                <span className="infotip__excel-ref-label">Sheet:</span> {reference.sheet}
               </span>
               <span className="infotip__excel-ref-row">
-                <span className="infotip__excel-ref-label">Cell:</span> <code>{excelReference.cell}</code>
+                <span className="infotip__excel-ref-label">Cell:</span> <code>{reference.cell}</code>
               </span>
             </span>
-          ) : null}
+          ))}
         </span>
       ) : null}
     </span>

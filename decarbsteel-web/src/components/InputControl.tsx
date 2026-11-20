@@ -30,7 +30,9 @@ export function InputControl({ spec, value, onChange }: Props) {
           text={spec.tooltip}
           label={`More about ${spec.label}`}
           source={spec.source}
-          excelReference={{ sheet: EXCEL_INPUT_SHEET, cell: spec.cell }}
+          excelReferences={spec.excelReferences ?? [spec.cell.startsWith('PC_')
+            ? { sheet: '6. Production Cost', cell: spec.cell.slice(3) }
+            : { sheet: EXCEL_INPUT_SHEET, cell: spec.cell }]}
         />
       </div>
       <div className="control__body">{renderControl(spec, value, onChange)}</div>

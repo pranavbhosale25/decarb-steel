@@ -6,6 +6,8 @@ Live site: [decarb-steel-web.pages.dev](https://decarb-steel-web.pages.dev/)
 
 ## Features
 
+CCS development branch: see [changes and local run instructions](docs/ccs-branch.md) and the [sensitivity analysis and pellet specifications proposal](docs/sensitivity-and-pellet-specs.md).
+
 - Editable base and advanced model inputs
 - Results for 53 steelmaking pathways
 - Cost, emissions, and tradeoff charts
