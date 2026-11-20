@@ -1,0 +1,17 @@
+{
+  "schema": "decarbsteel.python.scenario",
+  "schema_version": 1,
+  "id": "my_plant",
+  "baseline": "v5-defaults",
+  "overrides": {
+    "economics": {
+      "carbon_price_usd_per_tco2": 100
+    },
+    "dri": {
+      "metallization_rate": 0.92
+    },
+    "electricity": {
+      "green": true
+    }
+  }
+}
