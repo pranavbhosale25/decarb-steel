@@ -1,5 +1,15 @@
 # Configurable CCS: changes and local use
 
+## Short change summary
+
+- Sheet 1, Blast Furnace: added editable capture electricity and non-electric operating cost, defaulting to 390 kWh/tCO2 and $12.90/tCO2 captured. Replaces the constants in C30 and D31; updates capture cost and Scope 2 calculations.
+- Sheet 2, Direct Reduction: added the same shared controls for NG-DRI capture with both pellet grades. Replaces the constants in C23/C87 and D24/D88; changes flow through the downstream CCS pathways.
+- Sheet 6, Production Cost: added the existing BF capture-rate, BF off-gas-share and DRI capture-rate controls to the process page. Clarified operating costs versus capital sizing; capital, maintenance and labour formulas remain unchanged.
+- Main inputs: added a Carbon capture group under Advanced inputs and moved the existing DRI capture-rate control into it. Both new assumptions are shared across BF and DRI capture.
+- Scenario files and validation: included both new inputs in import/export, retained defaults for older scenarios, and added handling for invalid CCS values.
+- Tooltips: added all relevant workbook locations, corrected Production Cost sheet references, and fixed clipping on desktop and mobile.
+- Verification and proposals: retained default results, passed all 546 web tests including 32 new CCS tests, and documented sensitivity analysis and custom-pellet proposals. Those proposed features and Python support for the new CCS inputs are not implemented in this branch.
+
 ## Branch and comparison baseline
 
 Branch: `feature/configurable-ccs`, based on GitHub `main` at `68f9671`.
