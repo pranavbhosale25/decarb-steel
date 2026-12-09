@@ -16,7 +16,7 @@ This Python implementation ports the existing repository's TypeScript engine and
 - Batches, deterministic studies, optional tables/plots, website exchange.
 - Independent Excel/TypeScript comparisons, regression tests, packaging, and CI configuration.
 
-Model behavior version: `decarbsteel-v5-typescript-compat-1`. Assumptions version: `v5-defaults-1`. Scenario/results schema versions: 1. Exact reviewed sources are identified by packaged hashes.
+Model behavior version: `decarbsteel-v5-typescript-compat-2`. Assumptions version: `v5-defaults-1`. Scenario/results schema versions: 1. Exact reviewed sources are identified by packaged hashes.
 
 ## Before any public publication
 

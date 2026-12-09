@@ -71,11 +71,28 @@ def nm3_from_moles(moles: float) -> float:
 # // --------------------------------------------------------------------------
 # // Scrap-only block (rows 44-151)
 # // --------------------------------------------------------------------------
+def steel_c_mass(pct_c_in_steel: float) -> float:
+    """Carbon retained in 1 tonne of steel (kg), workbook D8 = D4*D5."""
+    return 1000 * pct_c_in_steel
+
+
+def steel_product_enthalpy(pct_c_in_steel: float) -> float:
+    """Enthalpy of 1 tonne of tapped steel (kJ) from D7 and D8, shared by all EAF blocks.
+
+    Port of steelProductEnthalpy. Earlier versions pinned D7/D8 at 999/1 kg (TS-002).
+    """
+    return float(
+        (ENTHALPY_CONSTANTS["c364"] * ((1000 * (1 - pct_c_in_steel)) / MW["fe"]))
+        + (ENTHALPY_CONSTANTS["c371"] * (steel_c_mass(pct_c_in_steel) / MW["c"]))
+    )
+
+
 def compute_eaf_scrap_only(
     fe_fraction_scrap: float,
     sio2_fraction_scrap: float,
     pct_c_in_steel: float,
     ng_quantity_mmbtu: float,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeEafScrapOnly; source line 89. See module source reference."""
     basis = 1000
@@ -94,7 +111,8 @@ def compute_eaf_scrap_only(
     # // Carbon/O2 balance (rows 88-101)
     mass_c_ng = ((ng_quantity_mmbtu * MJ_PER_MMBTU) / CH4_LHV) * (MW["c"] / MW["ch4"])
     total_c_target = 30
-    mass_injected_carbon = total_c_target
+    # D91 = D90 does not subtract natural-gas carbon (WB-011); corrected-v1 does.
+    mass_injected_carbon = max(0, total_c_target - mass_c_ng) if corrected else total_c_target
     moles_c_ng = mass_c_ng / MW["c"]
     moles_o2_ng = moles_c_ng
     moles_co2_ng = moles_c_ng
@@ -119,10 +137,7 @@ def compute_eaf_scrap_only(
         )
         + (ENTHALPY_CONSTANTS["c220"] * total_moles_o2)
     ) + (ENTHALPY_CONSTANTS["c69"] * (moles_c_ng + moles_c_injected))
-    mass_steel_stream = 999
-    output_enthalpy_steel = (ENTHALPY_CONSTANTS["c364"] * (mass_steel_stream / MW["fe"])) + (
-        ENTHALPY_CONSTANTS["c371"] * ((basis * pct_c_in_steel) / MW["c"])
-    )
+    output_enthalpy_steel = steel_product_enthalpy(pct_c_in_steel)
     # // G136 = SUM(F136:F140)*J7*1000, where F136:F140 = [FeO, SiO2, Al2O3(=0), CaO, MgO] masses,
     # // i.e. J7 * total slag mass (D80) : an Excel array-broadcast formula, not just the FeO term.
     g136 = per_tls["massSlag"] * (-8.35401374434514)
@@ -164,6 +179,7 @@ def compute_eaf_dri_direct(
     ng_quantity_mmbtu: float,
     eaf_dri_feed_temp: Any,
     heat_losses_absolute: float,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeEafDriDirect; source line 182. See module source reference."""
     basicity = 1.5
@@ -204,11 +220,15 @@ def compute_eaf_dri_direct(
     mass_c_dri_tls = mass_dri_per_tls * dri["cFractionDri"]
     mass_c_ng = ((ng_quantity_mmbtu * MJ_PER_MMBTU) / CH4_LHV) * (MW["c"] / MW["ch4"])
     total_c_target = 30
-    mass_injected_carbon = max(0, (total_c_target - mass_c_dri_tls))
+    mass_injected_carbon = max(
+        0, (total_c_target - mass_c_dri_tls - (mass_c_ng if corrected else 0))
+    )
     moles_c_ng = mass_c_ng / MW["c"]
     moles_o2_ng = moles_c_ng
     moles_co2_ng = moles_c_ng
-    moles_c_dri_blown_out = (mass_c_dri_tls - 1) / MW["c"]
+    # D223 is a typed-in 1 kg in the workbook (WB-011); corrected-v1 uses B26.
+    mass_c_steel = steel_c_mass(pct_c_in_steel) if corrected else 1
+    moles_c_dri_blown_out = (mass_c_dri_tls - mass_c_steel) / MW["c"]
     moles_o2_dri = moles_c_dri_blown_out * 0.5
     moles_co_dri = moles_c_dri_blown_out
     mass_co_dri = moles_co_dri * MW["co"]
@@ -259,14 +279,13 @@ def compute_eaf_dri_direct(
         )
         + (ENTHALPY_CONSTANTS["c220"] * total_moles_o2)
     ) + (ENTHALPY_CONSTANTS["c69"] * ((mass_c_ng + mass_injected_carbon) / MW["c"]))
-    output_enthalpy_steel = (ENTHALPY_CONSTANTS["c364"] * (999 / MW["fe"])) + (
-        ENTHALPY_CONSTANTS["c371"] * (1 / MW["c"])
-    )
+    output_enthalpy_steel = steel_product_enthalpy(pct_c_in_steel)
     # // G281 = SUM(F281:F285)*J14*1000 = slagTls.massSlag * J14 * 1000 (array-broadcast, see Scrap-only note).
     g281 = slag_tls["massSlag"] * (-8.377283654515315)
-    output_enthalpy_off_gas = (ENTHALPY_CONSTANTS["c322"] * moles_co_injected) + (
-        ENTHALPY_CONSTANTS["c327"] * moles_co2_ng
-    )
+    # G286 omits DRI-carbon CO enthalpy (WB-011); corrected-v1 includes it.
+    output_enthalpy_off_gas = (
+        ENTHALPY_CONSTANTS["c322"] * (moles_co_injected + (moles_co_dri if corrected else 0))
+    ) + (ENTHALPY_CONSTANTS["c327"] * moles_co2_ng)
     total_output_enthalpy = (output_enthalpy_steel + (g281 * 1000)) + output_enthalpy_off_gas
     net_energy_kj = total_output_enthalpy - input_enthalpy
     electricity_kwh_per_tls = net_energy_kj / J_TO_KWH_DIVISOR
@@ -305,6 +324,7 @@ def compute_eaf_hot_metal_like(
     slag_density_factor: float,
     heat_losses_absolute: float,
     primary_charged_molten: bool,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeEafHotMetalLike; source line 307. See module source reference."""
     basicity = 1.5
@@ -344,11 +364,13 @@ def compute_eaf_hot_metal_like(
     mass_c_primary_tls = mass_primary_per_tls * c_fraction_primary
     mass_c_ng = ((ng_quantity_mmbtu * MJ_PER_MMBTU) / CH4_LHV) * (MW["c"] / MW["ch4"])
     total_c_target = 30
-    mass_injected_carbon = max(0, (total_c_target - mass_c_primary_tls))
+    mass_injected_carbon = max(
+        0, (total_c_target - mass_c_primary_tls - (mass_c_ng if corrected else 0))
+    )
     moles_c_ng = mass_c_ng / MW["c"]
     moles_o2_ng = moles_c_ng
     moles_co2_ng = moles_c_ng
-    moles_c_primary_blown_out = (mass_c_primary_tls - 1) / MW["c"]
+    moles_c_primary_blown_out = (mass_c_primary_tls - steel_c_mass(pct_c_in_steel)) / MW["c"]
     moles_o2_primary = moles_c_primary_blown_out * 0.5
     moles_co_primary = moles_c_primary_blown_out
     moles_c_injected = mass_injected_carbon / MW["c"]
@@ -396,9 +418,7 @@ def compute_eaf_hot_metal_like(
         )
         + (ENTHALPY_CONSTANTS["c220"] * total_moles_o2)
     ) + (ENTHALPY_CONSTANTS["c69"] * ((mass_c_ng + mass_injected_carbon) / MW["c"]))
-    output_enthalpy_steel = (ENTHALPY_CONSTANTS["c364"] * (999 / MW["fe"])) + (
-        ENTHALPY_CONSTANTS["c371"] * (1 / MW["c"])
-    )
+    output_enthalpy_steel = steel_product_enthalpy(pct_c_in_steel)
     # // Slag enthalpy: SUM of all slag component masses * slagDensityFactor * 1000 (array-broadcast, as in the other blocks).
     g_slag = slag_tls["massSlag"] * slag_density_factor
     output_enthalpy_off_gas = (
@@ -437,13 +457,14 @@ SLAG_DENSITY_FACTOR_HM = -8.354177922927029
 SLAG_DENSITY_FACTOR_PIG = -8.354177922927029
 
 
-def compute_eaf_blocks(inputs: Any) -> Any:
+def compute_eaf_blocks(inputs: Any, corrected: bool = False) -> Any:
     """Port of computeEafBlocks; source line 458. See module source reference."""
     _unpacked_8 = compute_eaf_scrap_only(
         inputs["feFractionScrap"],
         inputs["sio2FractionScrap"],
         inputs["pctCInSteel"],
         NG_QUANTITY_SCRAP,
+        corrected,
     )
     scrap_only = _unpacked_8["block"]
     heat_losses_absolute = _unpacked_8["heatLossesAbsolute"]
@@ -457,6 +478,7 @@ def compute_eaf_blocks(inputs: Any) -> Any:
         NG_QUANTITY_DRI_DIRECT,
         inputs["eafDriFeedTemp"],
         heat_losses_absolute,
+        corrected,
     )
     dri_direct_dr = compute_eaf_dri_direct(
         inputs["driDr"],
@@ -468,6 +490,7 @@ def compute_eaf_blocks(inputs: Any) -> Any:
         NG_QUANTITY_DRI_DIRECT,
         inputs["eafDriFeedTemp"],
         heat_losses_absolute,
+        corrected,
     )
     hot_metal_from_esf = compute_eaf_hot_metal_like(
         inputs["feFractionHotMetal"],
@@ -481,6 +504,7 @@ def compute_eaf_blocks(inputs: Any) -> Any:
         SLAG_DENSITY_FACTOR_HM,
         heat_losses_absolute,
         True,
+        corrected,
     )
     pig_iron = compute_eaf_hot_metal_like(
         inputs["feFractionHotMetal"],
@@ -494,6 +518,7 @@ def compute_eaf_blocks(inputs: Any) -> Any:
         SLAG_DENSITY_FACTOR_PIG,
         heat_losses_absolute,
         False,
+        corrected,
     )
     return {
         "scrapOnly": scrap_only,

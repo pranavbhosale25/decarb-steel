@@ -13,10 +13,16 @@ from .materials_cost_helper import rollup_materials
 
 # Rows 5-14 (BF-grade) / 69-78 (DR-grade) : pellet + oxygen + electricity base.
 def compute_dri_base(
-    p: Any, grade: Any, dri_yield_per_basis: float, green_electricity: bool
+    p: Any,
+    grade: Any,
+    dri_yield_per_basis: float,
+    green_electricity: bool,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeDriBase; source line 27. See module source reference."""
-    pellet_price = p["sinteredOrePrice"] if (grade == "BF-Grade") else p["drGradePelletPrice"]
+    # TS-003: workbook D5 prices BF-grade DRI pellets from B83 (Sintered Ore), not B84.
+    bf_grade_price = p["bfGradePelletPrice"] if corrected else p["sinteredOrePrice"]
+    pellet_price = bf_grade_price if (grade == "BF-Grade") else p["drGradePelletPrice"]
     pellet_scope3 = p["bfGradePelletScope3"] if (grade == "BF-Grade") else p["drGradePelletScope3"]
     electricity_price = (
         p["electricityGreenPrice"] if green_electricity else p["electricityConventionalPrice"]
@@ -198,11 +204,16 @@ def compute_dri_flex(
     electricity_split_output: float,
     h2_supply: Any,
     h2_mass_for_reduction_from_h2_elec_preheat_variant: float,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeDriFlex; source line 174. See module source reference."""
     combined_cost = combined_split_output * (p["naturalGasPricePerTon"] / 1000)
     h2_equiv_cost = electricity_split_output * h2_supply["costUsdPerKg"]
-    h2_scope1_quirk = h2_mass_for_reduction_from_h2_elec_preheat_variant * h2_supply["scope1"]
+    h2_scope1_quirk = (
+        electricity_split_output
+        if corrected
+        else h2_mass_for_reduction_from_h2_elec_preheat_variant
+    ) * h2_supply["scope1"]
     h2_scope2 = electricity_split_output * h2_supply["scope2"]
     h2_scope3 = electricity_split_output * h2_supply["scope3"]
     return add_to_base(

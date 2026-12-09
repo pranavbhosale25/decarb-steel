@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from .constants.pathways import PATHWAY_REGISTRY
+from .model_behavior import DEFAULT_MODEL_BEHAVIOR, is_corrected_behavior
 from .sheets.sheet01_blast_furnace import (
     compute_bf_conventional,
     compute_bf_with_ccs,
@@ -37,9 +38,11 @@ from .sheets.sheet05_eaf import (
     compute_eaf_scrap_cost_emissions,
 )
 from .sheets.sheet06_production_cost import (
+    DEFAULT_FINANCIAL_ASSUMPTIONS,
     PATHWAY_ROW_TO_PRODUCTION_COST_ROW,
     compute_production_cost,
     resolve_capex_rates,
+    validate_financial_assumptions,
 )
 from .sheets.sheet07_hydrogen_options import compute_h2_supply
 from .sheets.sheet08_hydrogen_production import compute_onsite_h2_production
@@ -75,9 +78,10 @@ def build_dri_variants(
     ng_h2_split: Any,
     h2_energy: Any,
     h2_supply: Any,
+    corrected: bool = False,
 ) -> Any:
     """Port of buildDriVariants; source line 54. See module source reference."""
-    base = compute_dri_base(p, grade, dri_yield_per_basis, green_electricity)
+    base = compute_dri_base(p, grade, dri_yield_per_basis, green_electricity, corrected)
     h2_mass_for_reduction = 2 * row88_value
     h2_supply_for_sheet02 = {
         "costUsdPerKg": h2_supply["costUsdPerKg"],
@@ -128,6 +132,7 @@ def build_dri_variants(
             ng_h2_split["electricitySplitOutput"],
             h2_supply_for_sheet02,
             h2_mass_for_reduction,
+            corrected,
         ),
     }
 
@@ -148,8 +153,21 @@ def to_metric_set(
 
 
 def calculate(inputs: Any) -> Any:
-    """Port of calculate; source line 95. See module source reference."""
+    """Port of calculate; source line 95. See module source reference.
+
+    inputs["modelBehavior"] selects 'workbook-v5' (default, the original Excel
+    formulas) or 'corrected-v1' (reviewed formula corrections).
+    """
+    corrected = is_corrected_behavior(inputs.get("modelBehavior", DEFAULT_MODEL_BEHAVIOR))
     p = inputs["materialPrices"]
+    defaults = DEFAULT_FINANCIAL_ASSUMPTIONS
+    finance = {
+        "annualCapacity": inputs.get("annualCapacity", defaults["annualCapacity"]),
+        "annualProduction": inputs.get("annualProduction", defaults["annualProduction"]),
+        "plantLifetime": inputs.get("plantLifetime", defaults["plantLifetime"]),
+        "hourlyWage": inputs.get("meanSteelWorkerSalaryHourly", defaults["hourlyWage"]),
+    }
+    validate_financial_assumptions(finance)
     # // --- Level 1: BF operational constraints (resolves MAX sentinels) ---
     constraints = compute_bf_operational_constraints(
         inputs["scrapRatioInBf"], inputs["driRatioInBf"], inputs["combineWithH2Injection"]
@@ -182,12 +200,14 @@ def calculate(inputs: Any) -> Any:
         SLAG_ENTHALPY_DENSITY_FACTOR_BF,
         inputs["esfDriFeedTemp"],
         inputs["eafDriFeedTemp"],
+        corrected,
     )
     esf_elec_dr = compute_esf_energy_balance(
         esf_mass_dr,
         SLAG_ENTHALPY_DENSITY_FACTOR_DR,
         inputs["esfDriFeedTemp"],
         inputs["eafDriFeedTemp"],
+        corrected,
     )
     eaf = compute_eaf_blocks(
         {
@@ -203,7 +223,8 @@ def calculate(inputs: Any) -> Any:
             "eafHmShare": inputs["eafHmShare"],
             "eafPigIronShare": inputs["eafPigIronShare"],
             "eafDriFeedTemp": inputs["eafDriFeedTemp"],
-        }
+        },
+        corrected,
     )
     # // --- Level 3: hydrogen supply ---
     h2_raw = compute_h2_supply(
@@ -237,6 +258,7 @@ def calculate(inputs: Any) -> Any:
         ng_h2_split,
         h2_energy_bf,
         h2_raw,
+        corrected,
     )
     dri_variants_dr = build_dri_variants(
         p,
@@ -248,6 +270,7 @@ def calculate(inputs: Any) -> Any:
         ng_h2_split,
         h2_energy_dr,
         h2_raw,
+        corrected,
     )
     # // --- Level 4b: ESF variant cost/emissions (sheet 3), both grades ---
     esf_base_bf = compute_esf_base(
@@ -258,6 +281,7 @@ def calculate(inputs: Any) -> Any:
         esf_mass_bf["massCoGas"],
         esf_elec_bf,
         inputs["greenElectricity"],
+        corrected,
     )
     esf_base_dr = compute_esf_base(
         p,
@@ -267,6 +291,7 @@ def calculate(inputs: Any) -> Any:
         esf_mass_dr["massCoGas"],
         esf_elec_dr,
         inputs["greenElectricity"],
+        corrected,
     )
     esf_variants_bf = {
         "ng": compute_esf_with_dri_variant(
@@ -388,6 +413,7 @@ def calculate(inputs: Any) -> Any:
         constraints["h2OnlyBlock"]["h2InjectionQtyKgPerThm"],
         (constraints["h2OnlyBlock"]["limestoneKgPerThm"] / 1000),
         h2_supply_full,
+        corrected,
     )
     # // --- Level 4d: BOF (sheet 4) ---
     bof_base = compute_bof_base(
@@ -404,12 +430,14 @@ def calculate(inputs: Any) -> Any:
         return compute_bof_with_hot_metal_source(bof_base, bof_mass["massHmPerTls"], source)
 
     # // --- Level 4e: EAF (sheet 5) ---
-    eaf_scrap = compute_eaf_scrap_cost_emissions(p, eaf["scrapOnly"], inputs["greenElectricity"])
+    eaf_scrap = compute_eaf_scrap_cost_emissions(
+        p, eaf["scrapOnly"], inputs["greenElectricity"], corrected
+    )
     eaf_dri_common_bf = compute_eaf_dri_common_cost_emissions(
-        p, "BF-Grade", eaf["driDirectBf"], inputs["greenElectricity"]
+        p, "BF-Grade", eaf["driDirectBf"], inputs["greenElectricity"], corrected
     )
     eaf_dri_common_dr = compute_eaf_dri_common_cost_emissions(
-        p, "DR-Grade", eaf["driDirectDr"], inputs["greenElectricity"]
+        p, "DR-Grade", eaf["driDirectDr"], inputs["greenElectricity"], corrected
     )
 
     def with_eaf_dri_bf(variant: Any) -> Any:
@@ -423,7 +451,7 @@ def calculate(inputs: Any) -> Any:
         )
 
     eaf_hm_common = compute_eaf_hot_metal_common_cost_emissions(
-        p, eaf["hotMetalFromEsf"], inputs["greenElectricity"]
+        p, eaf["hotMetalFromEsf"], inputs["greenElectricity"], corrected
     )
 
     def with_eaf_hm(variant: Any) -> Any:
@@ -433,7 +461,7 @@ def calculate(inputs: Any) -> Any:
 
     pig_iron_material = bf_conventional
     eaf_pig_iron = compute_eaf_pig_iron_cost_emissions(
-        p, eaf["pigIron"], pig_iron_material, inputs["greenElectricity"]
+        p, eaf["pigIron"], pig_iron_material, inputs["greenElectricity"], corrected
     )
     # // --- Level 6: assemble all 53 rows ---
     bof_source_by_row = {
@@ -524,7 +552,7 @@ def calculate(inputs: Any) -> Any:
         bof_source = bof_source_by_row.get(meta["row"])
         rollup = with_hm(bof_source) if (bof_source is not None) else eaf_result_by_row[meta["row"]]
         production_cost = compute_production_cost(
-            meta["row"], inputs["maintenanceRate"], production_cost_sizing, capex_rates
+            meta["row"], inputs["maintenanceRate"], production_cost_sizing, capex_rates, finance
         )
         return {
             "row": meta["row"],
@@ -546,7 +574,7 @@ def calculate(inputs: Any) -> Any:
     for pathway_row, config_row in PATHWAY_ROW_TO_PRODUCTION_COST_ROW.items():
         if production_cost_by_config_row.get(config_row) is None:
             production_cost_by_config_row[config_row] = compute_production_cost(
-                pathway_row, inputs["maintenanceRate"], production_cost_sizing, capex_rates
+                pathway_row, inputs["maintenanceRate"], production_cost_sizing, capex_rates, finance
             )
     process_model = {
         "bfConstraints": constraints,

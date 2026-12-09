@@ -9,6 +9,12 @@ interface Props {
 
 const EXCEL_INPUT_SHEET = 'Model Inputs & Outputs';
 
+/** Workbook location of a state key; null for settings that are not Excel cells. */
+function excelReferenceFor(cell: string): { sheet: string; cell: string } | null {
+  if (cell.startsWith('PC_')) return { sheet: '6. Production Cost', cell: cell.slice(3) };
+  return /^[A-Z]+\d+$/.test(cell) ? { sheet: EXCEL_INPUT_SHEET, cell } : null;
+}
+
 /** Round a number for display to the spec's precision (default 2). */
 function formatNumber(value: number, precision = 2): string {
   return value.toLocaleString(undefined, {
@@ -30,7 +36,7 @@ export function InputControl({ spec, value, onChange }: Props) {
           text={spec.tooltip}
           label={`More about ${spec.label}`}
           source={spec.source}
-          excelReference={{ sheet: EXCEL_INPUT_SHEET, cell: spec.cell }}
+          excelReference={excelReferenceFor(spec.cell) ?? undefined}
         />
       </div>
       <div className="control__body">{renderControl(spec, value, onChange)}</div>
@@ -111,7 +117,7 @@ function renderControl(
         >
           {spec.options.map(opt => (
             <option key={opt} value={opt}>
-              {opt}
+              {spec.optionLabels?.[opt] ?? opt}
             </option>
           ))}
         </select>

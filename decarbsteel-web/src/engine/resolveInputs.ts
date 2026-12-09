@@ -7,6 +7,8 @@ import type { EngineInputs } from './types.ts';
 import { DEFAULT_ADVANCED_INPUTS } from './types.ts';
 import type { MaterialPrices } from './constants/materialPrices.ts';
 import { DEFAULT_MATERIAL_PRICES } from './constants/materialPrices.ts';
+import { DEFAULT_FINANCIAL_ASSUMPTIONS } from './sheets/sheet06-productionCost.ts';
+import { DEFAULT_MODEL_BEHAVIOR, isModelBehavior, type ModelBehavior } from './modelBehavior.ts';
 
 function num(state: InputState, cell: string, fallback: number): number {
   const v = state[cell];
@@ -21,6 +23,12 @@ function bool(state: InputState, cell: string, fallback: boolean): boolean {
 function str<T extends string>(state: InputState, cell: string, fallback: T): T {
   const v = state[cell];
   return typeof v === 'string' ? (v as T) : fallback;
+}
+
+/** Unknown values fall back to the workbook behaviour rather than guessing. */
+function behavior(state: InputState, key: string, fallback: ModelBehavior): ModelBehavior {
+  const v = state[key];
+  return isModelBehavior(v) ? v : fallback;
 }
 
 function numOrMax(state: InputState, cell: string, fallback: number | 'MAX'): number | 'MAX' {
@@ -60,6 +68,7 @@ export function resolveMaterialPrices(state: InputState): MaterialPrices {
     limestoneScope1: num(state, 'B106', d.limestoneScope1),
     naturalGasScope1PerMmbtu: num(state, 'B107', d.naturalGasScope1PerMmbtu),
     naturalGasScope1PerTon: num(state, 'B109', d.naturalGasScope1PerTon),
+    eafBofElectrodesScope1: num(state, 'B110', d.eafBofElectrodesScope1),
 
     electricityConventionalScope2: num(state, 'B113', d.electricityConventionalScope2),
     electricityGreenScope2: num(state, 'B114', d.electricityGreenScope2),
@@ -82,6 +91,11 @@ export function resolveMaterialPrices(state: InputState): MaterialPrices {
 
 export function resolveInputs(state: InputState): EngineInputs {
   return {
+    modelBehavior: behavior(state, 'MODEL_BEHAVIOR', DEFAULT_MODEL_BEHAVIOR), // MODEL_BEHAVIOR_KEY, literal for catalog tooling
+    meanSteelWorkerSalaryHourly: num(state, 'B5', DEFAULT_FINANCIAL_ASSUMPTIONS.hourlyWage),
+    annualCapacity: num(state, 'B11', DEFAULT_FINANCIAL_ASSUMPTIONS.annualCapacity),
+    annualProduction: num(state, 'B12', DEFAULT_FINANCIAL_ASSUMPTIONS.annualProduction),
+    plantLifetime: num(state, 'B13', DEFAULT_FINANCIAL_ASSUMPTIONS.plantLifetime),
     carbonPriceUsdPerTco2: num(state, 'B6', 0),
     greenElectricity: bool(state, 'B16', false),
     pelletGradeDriEaf: str(state, 'B20', 'DR-Grade'),

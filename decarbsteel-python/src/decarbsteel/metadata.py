@@ -13,7 +13,7 @@ from typing import cast
 
 from .models import InputValue, ResolvedInputs, freeze
 
-MODEL_VERSION = "decarbsteel-v5-typescript-compat-1"
+MODEL_VERSION = "decarbsteel-v5-typescript-compat-2"
 ASSUMPTIONS_VERSION = "v5-defaults-1"
 
 

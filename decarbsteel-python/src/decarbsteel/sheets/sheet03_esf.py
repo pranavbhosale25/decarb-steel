@@ -21,6 +21,7 @@ def compute_esf_base(
     mass_co_gas: float,
     esf_electricity_kwh: float,
     green_electricity: bool,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeEsfBase; source line 14. See module source reference."""
     # // Workbook quirk: the ESF electricity row's PRICE cell (D8/D57) is a bare
@@ -30,7 +31,11 @@ def compute_esf_base(
     # // Electricity. Confirmed by reading D8/D57's raw formula directly.
     # // Preserved verbatim: ESF's electricity COST never reflects the Green
     # // Electricity toggle, only its Scope2 emissions do.
-    electricity_price = p["electricityConventionalPrice"]
+    electricity_price = (
+        p["electricityGreenPrice"]
+        if corrected and green_electricity
+        else p["electricityConventionalPrice"]
+    )
     electricity_scope2 = (
         p["electricityGreenScope2"] if green_electricity else p["electricityConventionalScope2"]
     )

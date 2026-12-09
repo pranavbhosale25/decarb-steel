@@ -179,14 +179,15 @@ export function computeBfWithH2Injection(
   h2InjectedQtyKgPerThm: number, // '9. BF Operational Constraints'!B79
   limestoneQtyPerThm: number, // '9. BF Operational Constraints'!C85/1000
   h2Supply: { costUsdPerKg: number; scope1: number; scope2: number; scope3: number },
+  corrected = false,
 ): BfBlockResult {
   const rollup = rollupMaterials([
     ...fixedBurdenRows(p),
     { quantity: cokeQtyPerThm, price: p.cokePrice, scope1Factor: p.cokeScope1, scope3Factor: p.cokeScope3 },
     { quantity: massPelletQtyPerThm, price: p.bfGradePelletPrice, scope3Factor: p.bfGradePelletScope3 }, // row156
-    { quantity: massIronQtyPerThm, price: p.sinterScope3 }, // row157 — D157 references B126 (Sinter Scope3=262) but used as a price here, a workbook quirk preserved verbatim
+    { quantity: massIronQtyPerThm, price: corrected ? p.scrapPrice : p.sinterScope3 }, // WB-009: D157 is the scrap row
     { quantity: h2InjectedQtyKgPerThm, price: h2Supply.costUsdPerKg, scope1Factor: h2Supply.scope1, scope2Factor: h2Supply.scope2, scope3Factor: h2Supply.scope3 },
-    { quantity: limestoneQtyPerThm, price: p.scrapScope3, scope1Factor: p.limestoneScope1 }, // row159 — D159 references B127 (Scrap Scope3=0) as price
+    { quantity: limestoneQtyPerThm, price: corrected ? p.limestonePrice : p.scrapScope3, scope1Factor: p.limestoneScope1 }, // WB-009: D159 is limestone
   ]);
   rollup.scope1 += carbonCreditScope1(cContentOfHotMetal); // D172
   return rollup;

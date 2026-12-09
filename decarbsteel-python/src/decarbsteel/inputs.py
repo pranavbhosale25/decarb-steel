@@ -15,6 +15,7 @@ from functools import cache
 from importlib.resources import files
 from typing import Any, cast
 
+from .model_behavior import MODEL_BEHAVIOR_KEY
 from .models import InputValidationError, InputValue, ResolvedInputs, ScenarioDefinition
 
 
@@ -41,6 +42,8 @@ class InputSpec:
     @property
     def sheet(self) -> str:
         """Return the source workbook sheet name."""
+        if self.cell == MODEL_BEHAVIOR_KEY:
+            return "Calculation setting (not a workbook cell)"
         return "6. Production Cost" if self.cell.startswith("PC_") else "Model Inputs & Outputs"
 
     @property
@@ -51,7 +54,7 @@ class InputSpec:
 
 @cache
 def input_specs() -> tuple[InputSpec, ...]:
-    """Return all 94 source controls, including read-only display values."""
+    """Return all 95 controls: the calculation mode plus 94 workbook inputs and displays."""
     raw = json.loads(
         files("decarbsteel").joinpath("data/input_specs.json").read_text(encoding="utf-8")
     )

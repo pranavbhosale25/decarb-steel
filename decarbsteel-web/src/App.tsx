@@ -17,6 +17,15 @@ import { SourcesPage } from './components/SourcesPage';
 import { HowToUsePage } from './components/HowToUsePage';
 import { selectDisplayPathways } from './components/selectDisplayPathways';
 import { calculate, resolveInputs, type EngineResults } from './engine';
+import { SPEC_BY_CELL } from './inputs/defaultState';
+import { DEFAULT_MODEL_BEHAVIOR, MODEL_BEHAVIOR_KEY } from './engine/modelBehavior';
+
+/** Display label for the calculation mode a result set was computed with. */
+function calculationModeLabel(state: InputState): string {
+  const value = String(state[MODEL_BEHAVIOR_KEY] ?? DEFAULT_MODEL_BEHAVIOR);
+  const spec = SPEC_BY_CELL.get(MODEL_BEHAVIOR_KEY);
+  return (spec?.control === 'dropdown' ? spec.optionLabels?.[value] : undefined) ?? value;
+}
 
 type View = 'main' | 'process' | 'sources' | 'about' | 'how-to-use';
 
@@ -26,6 +35,8 @@ function App() {
   /** The exact input state `results` was computed from — the staleness baseline. */
   const [calculatedFrom, setCalculatedFrom] = useState<InputState | null>(null);
   const [view, setView] = useState<View>('main');
+  /** Message from the last failed calculation (e.g. a zero plant lifetime). */
+  const [calculationError, setCalculationError] = useState<string | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -44,11 +55,17 @@ function App() {
   // applies without needing to recompute the underlying 53 pathway rows.
   const resolvedInputs = useMemo(() => resolveInputs(state), [state]);
 
-  const runCalculation = useCallback(() => {
-    const next = calculate(resolvedInputs);
-    setResults(next);
-    setCalculatedFrom(state);
-    return next;
+  const runCalculation = useCallback((): EngineResults | null => {
+    try {
+      const next = calculate(resolvedInputs);
+      setResults(next);
+      setCalculatedFrom(state);
+      setCalculationError(null);
+      return next;
+    } catch (error) {
+      setCalculationError(error instanceof Error ? error.message : String(error));
+      return null;
+    }
   }, [resolvedInputs, state]);
 
   const handleViewResults = useCallback(() => {
@@ -59,7 +76,7 @@ function App() {
   // exist. Running it on first open keeps the button from being a dead end —
   // this is a one-off, not the live-recompute-on-every-keystroke behaviour.
   const handleProcessModel = useCallback(() => {
-    if (results === null) runCalculation();
+    if (results === null && runCalculation() === null) return;
     setView('process');
   }, [results, runCalculation]);
 
@@ -187,6 +204,15 @@ function App() {
           </button>
         </div>
 
+        {calculationError !== null ? (
+          <div className="stale-banner stale-banner--inline" role="alert">
+            <span className="stale-banner__icon" aria-hidden="true">
+              ⚠
+            </span>
+            <span>Could not calculate: {calculationError}</span>
+          </div>
+        ) : null}
+
         {results === null ? (
           <section className="results-placeholder" aria-label="Results (coming soon)">
             <p className="results-placeholder__note">
@@ -210,6 +236,9 @@ function App() {
               </div>
             ) : null}
             <div className={isStale ? 'is-stale' : ''}>
+              {calculatedFrom !== null ? (
+                <p className="results__mode">Calculation mode: {calculationModeLabel(calculatedFrom)}</p>
+              ) : null}
               <CollapsibleSection title="Pathway comparison table" defaultOpen level={1}>
                 <ResultsTable results={results} />
               </CollapsibleSection>

@@ -6,6 +6,7 @@ Internal record keys follow the source for numerical conformance.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 # Mirrors '6. Production Cost' (rows 4-96).
@@ -33,9 +34,38 @@ from typing import Any
 # Maintenance is not a separate lookup: maintenance = capex x plant lifetime
 # (years), exactly, for every row : a pure unit-conversion identity confirmed
 # against all 18 rows' cached baseline values.
-CAPEX_SCALE = 0.0275
-MAINTENANCE_LIFETIME_YEARS = 40
-HOURLY_WAGE = 31.82
+# Plant financial inputs B11/B12/B13/B5. The workbook reads them live ('6. Production
+# Cost'!A26:C26 and column K); earlier versions froze them at these defaults (TS-001).
+DEFAULT_FINANCIAL_ASSUMPTIONS = {
+    "annualCapacity": 2.2,
+    "annualProduction": 2,
+    "plantLifetime": 40,
+    "hourlyWage": 31.82,
+}
+
+
+def validate_financial_assumptions(finance: Any) -> None:
+    """Port of validateFinancialAssumptions: capacity, production and lifetime must be positive."""
+    for name, key in (
+        ("Annual Capacity (B11)", "annualCapacity"),
+        ("Annual Production (B12)", "annualProduction"),
+        ("Plant Lifetime (B13)", "plantLifetime"),
+    ):
+        value = finance[key]
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be a positive number.")
+    wage = finance["hourlyWage"]
+    if not math.isfinite(wage) or wage < 0:
+        raise ValueError("Mean Steel Worker Salary (B5) must be a non-negative number.")
+
+
+def capex_scale(finance: Any) -> float:
+    """Annualised CAPEX per tLS = rate x quantity x C26 / B26 / A26."""
+    return float(
+        finance["annualCapacity"] / (finance["annualProduction"] * finance["plantLifetime"])
+    )
+
+
 # Selectable capital-cost cases, from '6. Production Cost'!B101:B115. Values are
 # the inflation-adjusted levelized CAPEX ($2022/unit) each option resolves to in
 # column G : i.e. the XLOOKUP result, precomputed, since the lookup table itself
@@ -79,14 +109,14 @@ FIXED_CAPEX_RATES = {
     "electricSmeltingFurnace": 218.73589164785554,
     "carbonCapture": 321.1327302935204,
 }
-# Labour rates ($/unit) = man-hours per unit ('6. Production Cost'!B39:B44) x hourly wage.
+# Labour requirement (man-hours per unit, '6. Production Cost'!B39:B43); cost = hours x B5.
 # Carbon Capture's man-hour requirement is 0 (B44), so it never contributes to labour.
-WAGE_RATE = {
-    "blastFurnace": (1.2 * HOURLY_WAGE),
-    "directReduction": (0.15 * HOURLY_WAGE),
-    "electricSmeltingFurnace": (0.135 * HOURLY_WAGE),
-    "basicOxygenFurnace": (0.1 * HOURLY_WAGE),
-    "electricArcFurnace": (0.2 * HOURLY_WAGE),
+LABOUR_HOURS = {
+    "blastFurnace": 1.2,
+    "directReduction": 0.15,
+    "electricSmeltingFurnace": 0.135,
+    "basicOxygenFurnace": 0.1,
+    "electricArcFurnace": 0.2,
 }
 
 
@@ -127,14 +157,15 @@ def resolve_capex_rates(scenarios: Any) -> Any:
 
 # All 18 plant configurations (rows 4-21), each as rate x live quantity.
 # Capture quantities are (mass through the unit) x (Scope1 removed) / 1000.
-def compute_configs(sizing: Any, rate: Any) -> Any:
+def compute_configs(sizing: Any, rate: Any, finance: Any) -> Any:
     """Port of computeConfigs; source line 167. See module source reference."""
+    scale = capex_scale(finance)
 
     def capex(process: str, quantity: float) -> float:
-        return float((rate[process] * quantity) * CAPEX_SCALE)
+        return float((rate[process] * quantity) * scale)
 
     def labor(process: str, quantity: float) -> float:
-        return WAGE_RATE[process] * quantity
+        return float((LABOUR_HOURS[process] * finance["hourlyWage"]) * quantity)
 
     hm = sizing["bofHotMetalMassTonsPerTls"]
     # // --- BF-BOF family (rows 4-7) ---
@@ -336,13 +367,19 @@ PATHWAY_ROW_TO_PRODUCTION_COST_ROW = {
 # @param sizing live mass-balance/capture values : see ProductionCostSizing
 # @param rates per-process CAPEX rates from resolveCapexRates()
 def compute_production_cost(
-    exhaustive_results_row: int, maintenance_rate: float, sizing: Any, rates: Any
+    exhaustive_results_row: int,
+    maintenance_rate: float,
+    sizing: Any,
+    rates: Any,
+    finance: Any = None,
 ) -> Any:
     """Port of computeProductionCost; source line 256. See module source reference."""
     config_row = PATHWAY_ROW_TO_PRODUCTION_COST_ROW[exhaustive_results_row]
-    config = compute_configs(sizing, rates)[config_row]
+    finance = DEFAULT_FINANCIAL_ASSUMPTIONS if finance is None else finance
+    config = compute_configs(sizing, rates, finance)[config_row]
     return {
         "capex": config["capex"],
-        "maintenance": ((maintenance_rate * config["capex"]) * MAINTENANCE_LIFETIME_YEARS),
+        # J = B3 x SUM(F)/A26 and F = rate x qty x C26, so maintenance = B3 x capex x B13.
+        "maintenance": ((maintenance_rate * config["capex"]) * finance["plantLifetime"]),
         "labor": config["labor"],
     }

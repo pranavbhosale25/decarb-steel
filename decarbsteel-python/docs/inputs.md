@@ -1,6 +1,6 @@
 # Input reference
 
-The full configuration is [all_inputs.json](../examples/scenarios/all_inputs.json). It contains 15 base and 79 advanced controls. Seven advanced values are read-only snapshots. Ten editable controls are inactive in the numerical engine and issue `TS-001` when changed. A source binding means a value is read, not that it affects every pathway.
+The full configuration is [all_inputs.json](../examples/scenarios/all_inputs.json). It contains 16 base and 79 advanced controls. The first base control, `model_behavior`, selects the calculation mode and is not a workbook cell. Six advanced values are read-only snapshots. Six editable controls (B4, B17, B22, B23, B35, B46) are inactive in the numerical engine and issue `TS-001` when changed. A source binding means a value is read, not that it affects every pathway.
 
 Every path below is relative to `overrides`. Fractions are numbers from 0 to 1, not percentages. `MAX` is accepted only for BF scrap and BF DRI ratios. Values omitted from a scenario use `v5-defaults`; null is invalid. Unknown fields and duplicate aliases fail. Input and result values are never rounded for serialization.
 
@@ -12,6 +12,7 @@ Read-only display snapshots are retained for website interchange, not recomputed
 
 | JSON path | Excel cell | Default | Unit | Behavior |
 |---|---|---|---|---|
+| `base.model_behavior` | none | `"workbook-v5"` | `"workbook-v5"` or `"corrected-v1"` | Calculation mode; see [fixed calculations](../../FIXED_CALCULATIONS.md) |
 | `base.carbon_price_usd_per_tco2` | B6 | `0` | $/tCO₂ | Source-bound |
 | `base.green_electricity` | B16 | `false` | Not specified / selection | Source-bound |
 | `base.pellet_grade_dri_eaf` | B20 | `"DR-Grade"` | Not specified / selection | Display selector |
@@ -34,10 +35,10 @@ Read-only display snapshots are retained for website interchange, not recomputed
 |---|---|---|---|---|
 | `advanced.plant_cost.maintenance_rate` | B3 | `0.045` | % | Source-bound |
 | `advanced.plant_cost.mean_steel_worker_salary_annual` | B4 | `66173` | $/yr | Inactive: TS-001 |
-| `advanced.plant_cost.mean_steel_worker_salary_hourly` | B5 | `31.82` | $/hr | Inactive: TS-001 |
-| `advanced.plant_cost.annual_capacity` | B11 | `2.2` | mTons/yr | Inactive: TS-001 |
-| `advanced.plant_cost.annual_production` | B12 | `2` | mTons/yr | Inactive: TS-001 |
-| `advanced.plant_cost.plant_lifetime` | B13 | `40` | yrs | Inactive: TS-001 |
+| `advanced.plant_cost.mean_steel_worker_salary_hourly` | B5 | `31.82` | $/hr | Source-bound (fixed TS-001) |
+| `advanced.plant_cost.annual_capacity` | B11 | `2.2` | mTons/yr | Source-bound (fixed TS-001) |
+| `advanced.plant_cost.annual_production` | B12 | `2` | mTons/yr | Source-bound (fixed TS-001) |
+| `advanced.plant_cost.plant_lifetime` | B13 | `40` | yrs | Source-bound (fixed TS-001) |
 | `advanced.plant_cost.blast_furnace_capex_case` | 6. Production Cost, B30 | `"Blast Furnace Greenfield (mid)"` | Not specified / selection | Source-bound |
 | `advanced.plant_cost.direct_reduction_capex_case` | 6. Production Cost, B31 | `"Shaft Furnace (mid)"` | Not specified / selection | Source-bound |
 | `advanced.plant_cost.basic_oxygen_furnace_capex_case` | 6. Production Cost, B33 | `"Basic Oxygen Furnace (mid)"` | Not specified / selection | Source-bound |
@@ -92,7 +93,7 @@ Read-only display snapshots are retained for website interchange, not recomputed
 | `advanced.scope_1_emissions_factors.natural_gas_scope1_per_mmbtu` | B107 | `52.91` | kg CO₂/MMBtu | Source-bound |
 | `advanced.scope_1_emissions_factors.natural_gas_electricity_equiv` | B108 | `0.1806` | kg CO₂/kWh | Read-only display |
 | `advanced.scope_1_emissions_factors.natural_gas_scope1_per_ton` | B109 | `2507.5829` | kg CO₂/ton | Source-bound |
-| `advanced.scope_1_emissions_factors.eaf_bof_electrodes` | B110 | `3.663` | kg CO₂/kg | Read-only display |
+| `advanced.scope_1_emissions_factors.eaf_bof_electrodes_scope1` | B110 | `3.663` | kg CO₂/kg | Used by `corrected-v1` only (WB-005) |
 | `advanced.scope_1_emissions_factors.hydrogen_on_site` | B111 | `0` | kg CO₂/kg | Read-only display |
 | `advanced.scope_2_emissions_factors.electricity_conventional_scope2` | B113 | `0.39` | kg CO₂/kWh | Source-bound |
 | `advanced.scope_2_emissions_factors.electricity_green_scope2` | B114 | `0` | kg CO₂/kWh | Source-bound |

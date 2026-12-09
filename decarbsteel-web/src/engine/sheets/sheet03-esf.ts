@@ -19,15 +19,17 @@ export function computeEsfBase(
   massCoGas: number, // '11. ESF...'!D79 (BF, ='F130') / E79 (DR, ='I130')
   esfElectricityKwh: number, // '11. ESF...'!G139 (BF) / J134 (DR)
   greenElectricity: boolean,
+  corrected = false,
 ): MaterialRollup {
   // Workbook quirk: the ESF electricity row's PRICE cell (D8/D57) is a bare
   // '=Model Inputs & Outputs'!B94 (conventional price), NOT an
   // IF(B16,B95,B94) conditional like every other sheet's electricity price —
   // only the emissions-factor cell (F8/F57) actually toggles with Green
   // Electricity. Confirmed by reading D8/D57's raw formula directly.
-  // Preserved verbatim: ESF's electricity COST never reflects the Green
-  // Electricity toggle, only its Scope2 emissions do.
-  const electricityPrice = p.electricityConventionalPrice;
+  // In workbook-v5, ESF's electricity COST never reflects the Green Electricity
+  // toggle, only its Scope2 emissions do (WB-002). corrected-v1 applies the same
+  // IF(B16, B95, B94) used by every other electricity price.
+  const electricityPrice = corrected && greenElectricity ? p.electricityGreenPrice : p.electricityConventionalPrice;
   const electricityScope2 = greenElectricity ? p.electricityGreenScope2 : p.electricityConventionalScope2;
   const carbonQty = massCarbonTotal / 0.889 / 1000; // rows 7/56 — 0.889 = coke fixed-carbon fraction assumption
   const carbonScope1FromCoGas = (massCoGas * MW.co2) / MW.co; // D15/D65 — CO-gas-mass-based Scope1, not qty x factor

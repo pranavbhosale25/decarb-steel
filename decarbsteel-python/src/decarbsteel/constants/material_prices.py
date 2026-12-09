@@ -35,6 +35,7 @@ DEFAULT_MATERIAL_PRICES = {
     "limestoneScope1": 440,
     "naturalGasScope1PerMmbtu": 52.91,
     "naturalGasScope1PerTon": 2507.5829383886253,
+    "eafBofElectrodesScope1": 3.663,
     "electricityConventionalScope2": 0.39,
     "electricityGreenScope2": 0,
     "cokeScope3": 224,

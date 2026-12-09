@@ -13,10 +13,28 @@ import type { Tier1InputSpec, AdvancedInputSpec, AnyInputSpec } from '../types/i
  */
 
 // ---------------------------------------------------------------------------
-// Tier-1 inputs (Main Flow): 15 inputs
+// Tier-1 inputs (Main Flow): calculation mode + 15 workbook inputs
 // ---------------------------------------------------------------------------
 
 export const TIER1_INPUTS: readonly Tier1InputSpec[] = [
+  {
+    // Not a workbook cell: selects which set of formulas the engine evaluates.
+    cell: 'MODEL_BEHAVIOR',
+    label: 'Calculation mode',
+    control: 'dropdown',
+    options: ['workbook-v5', 'corrected-v1'],
+    optionLabels: {
+      'workbook-v5': 'Original workbook (v5)',
+      'corrected-v1': 'Corrected formulas (v1)',
+    },
+    defaultValue: 'workbook-v5',
+    tooltip:
+      'Original workbook (v5) reproduces decarbSTEEL v5 exactly, including known formula errors, so results match the Excel file. Corrected formulas (v1) fixes those errors: wrong cell references, unit mix-ups, missing terms and inconsistent assumptions between furnace blocks. See FIXED_CALCULATIONS.md in the project repository for every change.',
+    source: {
+      kind: 'user-selection',
+      note: 'Web and Python setting; not part of the Excel workbook.',
+    },
+  },
   {
     cell: 'B6',
     label: 'Carbon Price',
@@ -290,7 +308,7 @@ export const ADVANCED_INPUTS: readonly AdvancedInputSpec[] = [
     unit: '$/yr',
     precision: 0,
     group: 'Plant & cost',
-    tooltip: 'Average annual salary of a steel worker.',
+    tooltip: 'Average annual salary of a steel worker. Shown for reference only: the workbook calculates labour cost from the hourly wage (B5), so this value does not change results.',
     source: {
       kind: 'measured',
       citation: 'Bureau of Labor Statistics',
@@ -306,7 +324,7 @@ export const ADVANCED_INPUTS: readonly AdvancedInputSpec[] = [
     unit: '$/hr',
     precision: 2,
     group: 'Plant & cost',
-    tooltip: 'Average hourly wage of a steel worker.',
+    tooltip: 'Average hourly wage of a steel worker. Labour cost per tonne = man-hours per tonne x this wage (Production Cost sheet, column K).',
     source: {
       kind: 'measured',
       citation: 'Bureau of Labor Statistics',
@@ -322,7 +340,7 @@ export const ADVANCED_INPUTS: readonly AdvancedInputSpec[] = [
     unit: 'mTons/yr',
     precision: 2,
     group: 'Plant & cost',
-    tooltip: 'Nameplate annual production capacity of the plant.',
+    tooltip: 'Nameplate annual production capacity of the plant. Capital equipment is sized to capacity, so CAPEX per tonne scales with Annual Capacity / (Annual Production x Plant Lifetime). It must stay above 0.',
   },
   {
     cell: 'B12',
@@ -1181,12 +1199,13 @@ export const ADVANCED_INPUTS: readonly AdvancedInputSpec[] = [
     cell: 'B110',
     label: 'EAF/BOF Electrodes',
     control: 'numeric',
-    readOnly: true,
+    min: 0,
+    step: 0.001,
     defaultValue: 3.663,
     unit: 'kg CO₂/kg',
     precision: 3,
     group: 'Scope 1 emissions factors',
-    tooltip: 'Read-only: the source workbook never actually references this cell. Every EAF/BOF block computes its own Electrodes Scope 1 factor as the Electrodes price (above) ÷ 1000 instead, a quirk of the original model preserved for fidelity. Since the real formula ignores this cell, editing it here would be misleading, so it cannot be edited.',
+    tooltip: 'Scope 1 emissions from consuming EAF electrodes. Used only in the Corrected formulas (v1) calculation mode. The original workbook never reads this cell: its EAF blocks use the electrode price ÷ 1000 as the factor (about 0.0037), and the pig-iron EAF block uses 0.',
     source: {
       kind: 'measured',
       citation: 'WSA CO2 Collection User Guide V11',

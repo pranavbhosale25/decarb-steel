@@ -10,6 +10,8 @@ from typing import Any
 
 from .constants.defaults import DEFAULT_ADVANCED_INPUTS
 from .constants.material_prices import DEFAULT_MATERIAL_PRICES
+from .model_behavior import DEFAULT_MODEL_BEHAVIOR, MODEL_BEHAVIOR_KEY
+from .sheets.sheet06_production_cost import DEFAULT_FINANCIAL_ASSUMPTIONS as FINANCE
 
 
 def _number(state: Any, cell: str, fallback: Any) -> Any:
@@ -59,6 +61,7 @@ def resolve_material_prices(state: Any) -> Any:
         "limestoneScope1": _number(state, "B106", d["limestoneScope1"]),
         "naturalGasScope1PerMmbtu": _number(state, "B107", d["naturalGasScope1PerMmbtu"]),
         "naturalGasScope1PerTon": _number(state, "B109", d["naturalGasScope1PerTon"]),
+        "eafBofElectrodesScope1": _number(state, "B110", d["eafBofElectrodesScope1"]),
         "electricityConventionalScope2": _number(state, "B113", d["electricityConventionalScope2"]),
         "electricityGreenScope2": _number(state, "B114", d["electricityGreenScope2"]),
         "cokeScope3": _number(state, "B117", d["cokeScope3"]),
@@ -80,6 +83,11 @@ def resolve_material_prices(state: Any) -> Any:
 def resolve_inputs(state: Any) -> Any:
     """Port of resolveInputs; source line 83. See module source reference."""
     return {
+        "modelBehavior": _string(state, MODEL_BEHAVIOR_KEY, DEFAULT_MODEL_BEHAVIOR),
+        "meanSteelWorkerSalaryHourly": _number(state, "B5", FINANCE["hourlyWage"]),
+        "annualCapacity": _number(state, "B11", FINANCE["annualCapacity"]),
+        "annualProduction": _number(state, "B12", FINANCE["annualProduction"]),
+        "plantLifetime": _number(state, "B13", FINANCE["plantLifetime"]),
         "carbonPriceUsdPerTco2": _number(state, "B6", 0),
         "greenElectricity": _boolean(state, "B16", False),
         "pelletGradeDriEaf": _string(state, "B20", "DR-Grade"),

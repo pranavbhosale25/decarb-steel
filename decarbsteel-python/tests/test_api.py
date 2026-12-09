@@ -60,13 +60,17 @@ def test_default_api_and_structured_results(baseline):
 
 def test_catalog_provenance():
     catalog = input_specs()
-    assert len(catalog) == 94
-    assert len([s for s in catalog if s.tier == "base"]) == 15
-    assert len({s.path for s in catalog}) == 94
+    assert len(catalog) == 95
+    assert len([s for s in catalog if s.tier == "base"]) == 16
+    assert len({s.path for s in catalog}) == 95
     capex = next(s for s in catalog if s.cell == "PC_B30")
     assert capex.sheet == "6. Production Cost"
     assert capex.excel_cell == "B30"
-    assert len(default_inputs().cells) == 94
+    mode = next(s for s in catalog if s.cell == "MODEL_BEHAVIOR")
+    assert mode.path == ("base", "model_behavior")
+    assert mode.options == ("workbook-v5", "corrected-v1")
+    assert mode.default == "workbook-v5"
+    assert len(default_inputs().cells) == 95
 
 
 @pytest.mark.parametrize(
@@ -87,7 +91,8 @@ def test_catalog_provenance():
         {"typo": 2},
         {"base": {"typo": 2}},
         {"bad_group": {}},
-        {"B110": 5},
+        {"B111": 5},
+        {"MODEL_BEHAVIOR": "corrected-v2"},
         {"B58": 0},
         {"B61": 0},
         {"B65": 0},
@@ -251,10 +256,42 @@ def test_diagnostics_include_real_residuals_and_fail_nonfinite(baseline):
 
 def test_inert_input_is_disclosed(caplog, baseline):
     with caplog.at_level(logging.WARNING, logger="decarbsteel.api"):
-        result = calculate({"B13": 30})
+        result = calculate({"B4": 70000})
     assert result.pathways == baseline.pathways
-    assert "B13" in caplog.text and "ignored" in caplog.text
+    assert "B4" in caplog.text and "ignored" in caplog.text
     assert any(d.code == "TS-001" for d in result.diagnostics)
+
+
+@pytest.mark.parametrize("cell", ["B5", "B11", "B12", "B13"])
+def test_plant_financial_inputs_are_live(caplog, baseline, cell):
+    """TS-001 fix: the workbook reads B5/B11/B12/B13 in '6. Production Cost'."""
+    value = next(s.default for s in input_specs() if s.cell == cell) * 1.5
+    with caplog.at_level(logging.WARNING, logger="decarbsteel.api"):
+        result = calculate({cell: value})
+    assert result.pathways != baseline.pathways
+    assert not any(d.code == "TS-001" for d in result.diagnostics)
+    for changed, original in zip(result.pathways, baseline.pathways, strict=True):
+        assert changed.metrics.variable_cost_usd_per_tls == pytest.approx(
+            original.metrics.variable_cost_usd_per_tls, rel=1e-12
+        )
+
+
+def test_calculation_mode_selects_corrected_formulas(baseline):
+    corrected = run(ScenarioDefinition(overrides={"base": {"model_behavior": "corrected-v1"}}))
+    assert corrected.metadata.resolved_inputs["MODEL_BEHAVIOR"] == "corrected-v1"
+    assert corrected.pathways != baseline.pathways
+    explicit = run(ScenarioDefinition(overrides={"MODEL_BEHAVIOR": "workbook-v5"}))
+    assert explicit.pathways == baseline.pathways
+    # Scrap EAF (row 21) Scope 1 changes by two corrections only:
+    # WB-005, 2 kg electrodes x (B110 - B97/1000), and WB-011, natural-gas carbon
+    # (0.44 MMBtu x 1055 / 50 x 12/16 kg) no longer injected and burned to CO2.
+    ng_carbon = 0.44 * 1055 / 50 * 12 / 16
+    expected = 2 * (3.663 - (1100 + 1900) / 2 / 900 * 2.2 / 1000) - ng_carbon * 44 / 12
+    delta = (
+        corrected.get_pathway(21).metrics.scope1_kg_co2_per_tls
+        - baseline.get_pathway(21).metrics.scope1_kg_co2_per_tls
+    )
+    assert delta == pytest.approx(expected, rel=1e-7)
 
 
 @pytest.mark.parametrize("value,expected", [(0.5, 1), (1.5, 2), (-0.5, 0), (-1.5, -1)])

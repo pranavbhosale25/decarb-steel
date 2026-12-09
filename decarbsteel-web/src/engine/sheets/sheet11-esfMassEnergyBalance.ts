@@ -160,12 +160,16 @@ export function computeEsfEnergyBalance(
   slagEnthalpyDensityFactor: number,
   esfDriFeedTemp: 'Hot' | 'Cold',
   eafDriFeedTemp: 'Hot' | 'Cold',
+  corrected = false,
 ): number {
-  const feEnthalpy = esfDriFeedTemp === 'Hot' ? feEnthalpyHotOrCold(eafDriFeedTemp) : ENTHALPY_CONSTANTS.c113; // D110
-  const feoEnthalpy = esfDriFeedTemp === 'Hot' ? enthalpy272Or150(eafDriFeedTemp) : ENTHALPY_CONSTANTS.c150; // D111
-  const sio2Enthalpy = esfDriFeedTemp === 'Hot' ? enthalpy281Or207(eafDriFeedTemp) : ENTHALPY_CONSTANTS.c207; // D112
-  const al2o3Enthalpy = esfDriFeedTemp === 'Hot' ? enthalpy232Or56(eafDriFeedTemp) : ENTHALPY_CONSTANTS.c56; // D113
-  const cEnthalpy = esfDriFeedTemp === 'Hot' ? enthalpy286Or69(eafDriFeedTemp) : ENTHALPY_CONSTANTS.c69; // D114
+  // WB-008: B54 (ESF feed) picks the hot branch, but the hot-branch temperature
+  // comes from B62 (EAF feed). corrected-v1 uses B54 for both.
+  const enthalpyFeedTemp = corrected ? esfDriFeedTemp : eafDriFeedTemp;
+  const feEnthalpy = esfDriFeedTemp === 'Hot' ? feEnthalpyHotOrCold(enthalpyFeedTemp) : ENTHALPY_CONSTANTS.c113; // D110
+  const feoEnthalpy = esfDriFeedTemp === 'Hot' ? enthalpy272Or150(enthalpyFeedTemp) : ENTHALPY_CONSTANTS.c150; // D111
+  const sio2Enthalpy = esfDriFeedTemp === 'Hot' ? enthalpy281Or207(enthalpyFeedTemp) : ENTHALPY_CONSTANTS.c207; // D112
+  const al2o3Enthalpy = esfDriFeedTemp === 'Hot' ? enthalpy232Or56(enthalpyFeedTemp) : ENTHALPY_CONSTANTS.c56; // D113
+  const cEnthalpy = esfDriFeedTemp === 'Hot' ? enthalpy286Or69(enthalpyFeedTemp) : ENTHALPY_CONSTANTS.c69; // D114
 
   const inputEnthalpy =
     feEnthalpy * (mass.massFeHm / MW.fe) + // G110

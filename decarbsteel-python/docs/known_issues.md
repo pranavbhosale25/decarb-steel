@@ -1,6 +1,6 @@
 # Known issues and compatibility register
 
-The Python library preserves the current TypeScript model. Numerical parity is not evidence that every assumption or workbook formula is scientifically correct. No scientific correction has been silently applied during this port, and the website calculations were not changed.
+The Python library preserves the current TypeScript model. Numerical parity is not evidence that every assumption or workbook formula is scientifically correct. No scientific correction is applied silently: the default `workbook-v5` mode reproduces the workbook, and the optional `corrected-v1` mode (`model_behavior` input) applies the corrections summarised in [FIXED_CALCULATIONS.md](../../FIXED_CALCULATIONS.md).
 
 ## Existing workbook findings
 
@@ -21,6 +21,8 @@ These entries summarize the existing [project issue register](../../decarbsteel-
 | WB-011 | Sheet 12 carbon/off-gas balance | Scrap injected carbon does not subtract NG carbon; DRI CO enthalpy treatment incomplete | `sheet12_eaf_mass_energy_balance.py` |
 | WB-012 | Sheet 13 D10/D11 | Misleading unused/active cell names; active iron balance preserved | `sheet13_bof_mass_balance.py` |
 
+`corrected-v1` corrects WB-001 to WB-006, WB-008, WB-009 and WB-011; `workbook-v5` (the default) preserves them all. WB-007 was found to have no output impact, because both grades' carbon fractions reduce algebraically to B42. See [FIXED_CALCULATIONS.md](../../FIXED_CALCULATIONS.md).
+
 MIO means `Model Inputs & Outputs`. B96/B111/B115/B130 source labels were previously inferred and require author confirmation. They remain read-only display snapshots, not authoritative recomputed result fields.
 
 ## Additional findings during the Python port
@@ -35,7 +37,7 @@ Confirmed by reading `resolveInputs.ts` and by one-input TypeScript conformance 
 - B22/B23: DR-pellet price/emissions premiums. Change B85/B125 directly instead.
 - B35/B46: DRI type in BF and hydrogen preheating selector. Alternatives are already computed exhaustively; no individual pathway changes.
 
-Status: preserved. Changed controls receive an input notice, result diagnostic, and WARNING. The last two are selection controls, not necessarily formula mistakes. The financial/premium inputs are a potential user-expectation defect and need a separate website/model decision. Python does not silently connect them because that would break reference parity.
+Status: B5/B11/B12/B13 fixed in December 2026 (both calculation modes): the workbook reads them in '6. Production Cost', so they are now live in TypeScript and Python. The remaining six (B4, B17, B22, B23, B35, B46) stay inactive, as in the workbook, and still receive an input notice, result diagnostic, and WARNING when changed.
 
 ### TS-002: EAF steel enthalpy retains 999 kg Fe after steel-carbon changes
 
@@ -43,13 +45,13 @@ Confirmed in `sheet12-eafMassEnergyBalance.ts`: scrap `massSteelStream = 999`; D
 
 Potential impact: changing B26 alters the mass balance and carbon enthalpy, but Fe enthalpy remains pinned to the default. Scrap electricity is recalibrated to 470 kWh/tLS; the residual heat-loss adjustment is reused downstream, so effects can be masked or redistributed.
 
-Status: preserved, suspected source-port defect needing a direct Excel formula review before correction. The Python implementation does not claim that this is a newly verified Excel mistake. Candidate correction: use `1000 * (1 - B26)` consistently in steel enthalpy and verify all downstream electricity results in a separately versioned model.
+Status: fixed in December 2026 (both calculation modes). The Excel review confirmed a port defect: workbook F134/F279/F408/F537 = D7 and F135/F280/F409/F538 = D8 are live, as are D354/D483 (steel carbon in the hot-metal and pig-iron blocks). All four EAF blocks now share one steel-enthalpy function. The DRI block's typed-in 1 kg (D223) is a genuine workbook inconsistency and is corrected only in `corrected-v1` (WB-011).
 
 ### TS-003: BF-grade DRI base is priced using the sinter price
 
 Confirmed in `sheet02-directReduction.ts`, `computeDriBase`: BF-grade DRI uses `sinteredOrePrice` (MIO B83), while the separately available `bfGradePelletPrice` (B84) is not used for that row. Its emissions calculation uses the BF-grade pellet factor. DR-grade DRI uses the separate DR-grade pellet price.
 
-Status: preserved, potentially inconsistent input mapping requiring direct review of the workbook's Sheet 2 purchase-price reference. The port does not assume which price is scientifically intended. A correction, if confirmed, must change this binding explicitly and quantify affected BF-grade pathways. Source conformance tests vary both B83 and B84.
+Status: the Excel review confirmed that the workbook itself has this reference (Sheet 2 D5 = B83), so `workbook-v5` preserves it and `corrected-v1` uses B84.
 
 ### WB-013: ESF and EAF use unequal heat-loss assumptions
 

@@ -32,9 +32,48 @@
  * against all 18 rows' cached baseline values.
  */
 
-const CAPEX_SCALE = 0.0275; // C26/(A26*B26) = annualCapacity/(annualProduction*lifetimeYears) = 2,200,000/(2,000,000*40)
-const MAINTENANCE_LIFETIME_YEARS = 40; // Model Inputs & Outputs!B13
-const HOURLY_WAGE = 31.82; // Model Inputs & Outputs!B5
+/**
+ * Plant financial inputs from 'Model Inputs & Outputs'. The workbook reads all
+ * four live: '6. Production Cost'!A26 = B12*10^6, B26 = B13, C26 = B11*10^6, and
+ * every labour cell (K49:K96) multiplies man-hours by B5. Earlier web versions
+ * froze them at these defaults (TS-001), so editing them had no effect.
+ */
+export interface FinancialAssumptions {
+  /** B11 — Annual Capacity (Mt/year) */
+  annualCapacity: number;
+  /** B12 — Annual Production (Mt/year) */
+  annualProduction: number;
+  /** B13 — Plant Lifetime (years) */
+  plantLifetime: number;
+  /** B5 — Mean Steel Worker Salary, hourly ($/h) */
+  hourlyWage: number;
+}
+
+export const DEFAULT_FINANCIAL_ASSUMPTIONS: FinancialAssumptions = {
+  annualCapacity: 2.2,
+  annualProduction: 2,
+  plantLifetime: 40,
+  hourlyWage: 31.82,
+};
+
+/** Capacity, production and lifetime are denominators or scale factors, so they must be positive. */
+export function validateFinancialAssumptions(f: FinancialAssumptions): void {
+  for (const [name, value] of [
+    ['Annual Capacity (B11)', f.annualCapacity],
+    ['Annual Production (B12)', f.annualProduction],
+    ['Plant Lifetime (B13)', f.plantLifetime],
+  ] as const) {
+    if (!Number.isFinite(value) || value <= 0) throw new Error(`${name} must be a positive number.`);
+  }
+  if (!Number.isFinite(f.hourlyWage) || f.hourlyWage < 0) {
+    throw new Error('Mean Steel Worker Salary (B5) must be a non-negative number.');
+  }
+}
+
+/** Annualised CAPEX per tLS = rate x quantity x C26 / B26 / A26 (rows 49-96, columns F-H). */
+function capexScale(f: FinancialAssumptions): number {
+  return f.annualCapacity / (f.annualProduction * f.plantLifetime);
+}
 
 /**
  * Selectable capital-cost cases, from '6. Production Cost'!B101:B115. Values are
@@ -105,14 +144,14 @@ const FIXED_CAPEX_RATES = {
   carbonCapture: 321.1327302935204, // G35 ("Capture Unit")
 } as const;
 
-/** Labour rates ($/unit) = man-hours per unit ('6. Production Cost'!B39:B44) x hourly wage.
+/** Labour requirement (man-hours per unit, '6. Production Cost'!B39:B43); cost = hours x B5.
  *  Carbon Capture's man-hour requirement is 0 (B44), so it never contributes to labour. */
-const WAGE_RATE = {
-  blastFurnace: 1.2 * HOURLY_WAGE, // B39
-  directReduction: 0.15 * HOURLY_WAGE, // B40
-  electricSmeltingFurnace: 0.135 * HOURLY_WAGE, // B41
-  basicOxygenFurnace: 0.1 * HOURLY_WAGE, // B42
-  electricArcFurnace: 0.2 * HOURLY_WAGE, // B43
+const LABOUR_HOURS = {
+  blastFurnace: 1.2, // B39
+  directReduction: 0.15, // B40
+  electricSmeltingFurnace: 0.135, // B41
+  basicOxygenFurnace: 0.1, // B42
+  electricArcFurnace: 0.2, // B43
 } as const;
 
 function optionRate(table: Record<string, number>, selection: string, fallback: number): number {
@@ -164,13 +203,13 @@ interface ConfigResult {
  * All 18 plant configurations (rows 4-21), each as rate x live quantity.
  * Capture quantities are (mass through the unit) x (Scope1 removed) / 1000.
  */
-function computeConfigs(sizing: ProductionCostSizing, rate: ProcessRates): Record<number, ConfigResult> {
-  const capex = (process: keyof ProcessRates, quantity: number) => rate[process] * quantity * CAPEX_SCALE;
-  const labor = (process: keyof typeof WAGE_RATE, quantity: number) => WAGE_RATE[process] * quantity;
+function computeConfigs(sizing: ProductionCostSizing, rate: ProcessRates, finance: FinancialAssumptions): Record<number, ConfigResult> {
+  const scale = capexScale(finance);
+  const capex = (process: keyof ProcessRates, quantity: number) => rate[process] * quantity * scale;
+  const labor = (process: keyof typeof LABOUR_HOURS, quantity: number) => LABOUR_HOURS[process] * finance.hourlyWage * quantity;
 
   const hm = sizing.bofHotMetalMassTonsPerTls;
-  const grades = ['bfGrade', 'drGrade'] as const;
-  type Grade = (typeof grades)[number];
+  type Grade = 'bfGrade' | 'drGrade';
 
   // --- BF-BOF family (rows 4-7) ---
   const bfBofCapex = capex('blastFurnace', hm) + capex('basicOxygenFurnace', 1);
@@ -252,18 +291,21 @@ export interface ProductionCostResult {
  * @param maintenanceRate Model Inputs & Outputs!B3 (Maintenance Rate, default 0.045)
  * @param sizing live mass-balance/capture values — see ProductionCostSizing
  * @param rates per-process CAPEX rates from resolveCapexRates()
+ * @param finance B5/B11/B12/B13 plant financial inputs
  */
 export function computeProductionCost(
   exhaustiveResultsRow: number,
   maintenanceRate: number,
   sizing: ProductionCostSizing,
   rates: ProcessRates,
+  finance: FinancialAssumptions = DEFAULT_FINANCIAL_ASSUMPTIONS,
 ): ProductionCostResult {
   const configRow = PATHWAY_ROW_TO_PRODUCTION_COST_ROW[exhaustiveResultsRow];
-  const config = computeConfigs(sizing, rates)[configRow];
+  const config = computeConfigs(sizing, rates, finance)[configRow];
   return {
     capex: config.capex,
-    maintenance: maintenanceRate * config.capex * MAINTENANCE_LIFETIME_YEARS,
+    // J4:J21 = B3 x SUM(F)/A26, and F = rate x qty x C26, so maintenance = B3 x capex x B13.
+    maintenance: maintenanceRate * config.capex * finance.plantLifetime,
     labor: config.labor,
   };
 }

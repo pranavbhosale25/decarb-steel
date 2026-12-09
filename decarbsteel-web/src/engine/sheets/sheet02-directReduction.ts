@@ -29,8 +29,11 @@ export function computeDriBase(
   grade: PelletGrade,
   driYieldPerBasis: number, // '10. DRI Mass & Energy Balance'!B9 (BF) or H9 (DR)
   greenElectricity: boolean,
+  corrected = false,
 ): MaterialRollup {
-  const pelletPrice = grade === 'BF-Grade' ? p.sinteredOrePrice : p.drGradePelletPrice;
+  // TS-003: D5 ('Pelletized Iron Ore - BF Grade') prices from B83 (Sintered Ore), not
+  // B84 (BF-grade pellets). Both default to 163.2, so it only shows when one is edited.
+  const pelletPrice = grade === 'BF-Grade' ? (corrected ? p.bfGradePelletPrice : p.sinteredOrePrice) : p.drGradePelletPrice;
   const pelletScope3 = grade === 'BF-Grade' ? p.bfGradePelletScope3 : p.drGradePelletScope3;
   const electricityPrice = greenElectricity ? p.electricityGreenPrice : p.electricityConventionalPrice;
   const electricityScope2 = greenElectricity ? p.electricityGreenScope2 : p.electricityConventionalScope2;
@@ -184,10 +187,12 @@ export function computeDriFlex(
    *  pattern (E62/F62 correctly use electricitySplitOutput). A genuine copy-paste bug
    *  in the source workbook, preserved verbatim. */
   h2MassForReductionFromH2ElecPreheatVariant: number,
+  corrected = false,
 ): MaterialRollup {
   const combinedCost = combinedSplitOutput * (p.naturalGasPricePerTon / 1000); // C61
   const h2EquivCost = electricitySplitOutput * h2Supply.costUsdPerKg; // C62
-  const h2Scope1Quirk = h2MassForReductionFromH2ElecPreheatVariant * h2Supply.scope1; // D62 = D47 (quirk, see above)
+  // WB-001: D62 = D47 (the H2-Electricity-Preheat variant). corrected-v1 uses C33, Flex's own H2 quantity, like E62/F62.
+  const h2Scope1Quirk = (corrected ? electricitySplitOutput : h2MassForReductionFromH2ElecPreheatVariant) * h2Supply.scope1;
   const h2Scope2 = electricitySplitOutput * h2Supply.scope2; // E62
   const h2Scope3 = electricitySplitOutput * h2Supply.scope3; // F62
 

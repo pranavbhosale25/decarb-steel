@@ -63,9 +63,21 @@ def cases():
                     "B37": rng.uniform(0, 1),
                     "B38": rng.uniform(0, 1),
                     "B44": rng.uniform(0, 1),
+                    "B26": rng.uniform(0.0005, 0.005),
+                    "B5": rng.uniform(20, 60),
+                    "B11": rng.uniform(1, 4),
+                    "B12": rng.uniform(1, 3),
+                    "B13": rng.uniform(20, 50),
                 },
             )
         )
+    # Every scenario again under the corrected formulas, so both calculation modes
+    # are compared node by node against the live TypeScript engine.
+    scenarios.extend(
+        (f"corrected:{name}", {**values, "MODEL_BEHAVIOR": "corrected-v1"})
+        for name, values in list(scenarios)
+        if "MODEL_BEHAVIOR" not in values
+    )
     return scenarios
 
 

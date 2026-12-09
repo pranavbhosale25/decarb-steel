@@ -117,11 +117,22 @@ def common_materials_rollup(
 # // Scrap-only (rows 5-24)
 # // --------------------------------------------------------------------------
 # Row 24 ('Total').
-def compute_eaf_scrap_cost_emissions(p: Any, block: Any, green_electricity: bool) -> Any:
+def electrodes_scope1_factor(p: Any, corrected: bool) -> float:
+    """Electrodes Scope 1 factor: workbook E8 = B97/1000 (WB-005); corrected-v1 uses B110."""
+    return float(p["eafBofElectrodesScope1"] if corrected else p["electrodesPrice"] / 1000)
+
+
+def compute_eaf_scrap_cost_emissions(
+    p: Any, block: Any, green_electricity: bool, corrected: bool = False
+) -> Any:
     """Port of computeEafScrapCostEmissions; source line 92. See module source reference."""
-    electrodes_scope1 = p["electrodesPrice"] / 1000
     return common_materials_rollup(
-        p, block, block["nm3O2PerTls"], NG_QUANTITY_STANDARD, electrodes_scope1, green_electricity
+        p,
+        block,
+        block["nm3O2PerTls"],
+        NG_QUANTITY_STANDARD,
+        electrodes_scope1_factor(p, corrected),
+        green_electricity,
     )
 
 
@@ -130,16 +141,26 @@ def compute_eaf_scrap_cost_emissions(p: Any, block: Any, green_electricity: bool
 # // --------------------------------------------------------------------------
 # Rows 58/68 ('Total', "constant across all with DRI in feed").
 def compute_eaf_dri_common_cost_emissions(
-    p: Any, grade: Any, block: Any, green_electricity: bool
+    p: Any,
+    grade: Any,
+    block: Any,
+    green_electricity: bool,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeEafDriCommonCostEmissions; source line 106. See module source reference."""
-    # // DR-grade quirk: 'I273' = totalMolesO2 * O2 molar mass (a mass, mislabeled as Nm3).
+    # WB-003: the workbook's DR-grade oxygen reads I273 = moles O2 x 32 (kg, not Nm3).
     oxygen_nm3 = (
-        block["nm3O2PerTls"] if (grade == "BF-Grade") else (block["totalMolesO2PerTls"] * MW["o2"])
+        block["nm3O2PerTls"]
+        if (corrected or grade == "BF-Grade")
+        else (block["totalMolesO2PerTls"] * MW["o2"])
     )
-    electrodes_scope1 = p["electrodesPrice"] / 1000
     return common_materials_rollup(
-        p, block, oxygen_nm3, NG_QUANTITY_STANDARD, electrodes_scope1, green_electricity
+        p,
+        block,
+        oxygen_nm3,
+        NG_QUANTITY_STANDARD,
+        electrodes_scope1_factor(p, corrected),
+        green_electricity,
     )
 
 
@@ -163,10 +184,17 @@ def compute_eaf_dri_variant_cost_emissions(
 # // and with NG quantity fixed at 0 (D132/C132 always 0 in the workbook).
 # // --------------------------------------------------------------------------
 # Row 150 ('Total', "constant across all with Hot Metal in feed from ESF").
-def compute_eaf_hot_metal_common_cost_emissions(p: Any, block: Any, green_electricity: bool) -> Any:
+def compute_eaf_hot_metal_common_cost_emissions(
+    p: Any, block: Any, green_electricity: bool, corrected: bool = False
+) -> Any:
     """Port of computeEafHotMetalCommonCostEmissions; source line 140. See module source reference."""
-    electrodes_scope1 = p["electrodesPrice"] / 1000
-    lime_quirk_flux_total = block["massDolomaPerTls"] + block["massLimePerTls"]
+    electrodes_scope1 = electrodes_scope1_factor(p, corrected)
+    # WB-006: the workbook's Burnt Lime row reads lime + doloma (D390); corrected-v1 uses lime (D389).
+    lime_quirk_flux_total = (
+        block["massLimePerTls"]
+        if corrected
+        else block["massDolomaPerTls"] + block["massLimePerTls"]
+    )
     return common_materials_rollup(
         p,
         block,
@@ -198,13 +226,17 @@ def compute_eaf_hot_metal_variant_cost_emissions(
 # // --------------------------------------------------------------------------
 # Row 233 ('Total').
 def compute_eaf_pig_iron_cost_emissions(
-    p: Any, block: Any, pig_iron_material: Any, green_electricity: bool
+    p: Any,
+    block: Any,
+    pig_iron_material: Any,
+    green_electricity: bool,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeEafPigIronCostEmissions; source line 171. See module source reference."""
-    # // Workbook quirk: Electrodes Scope1 here references a blank cell (Model Inputs &
-    # // Outputs!B303), not the standard electrodes-price cell every other block uses.
+    # WB-004: the workbook's E215 references blank cell B303, so this factor is 0.
+    electrodes_scope1 = p["eafBofElectrodesScope1"] if corrected else 0
     common = common_materials_rollup(
-        p, block, block["nm3O2PerTls"], NG_QUANTITY_STANDARD, 0, green_electricity
+        p, block, block["nm3O2PerTls"], NG_QUANTITY_STANDARD, electrodes_scope1, green_electricity
     )
     qty_tons = block["massPrimaryPerTls"] / 1000
     return {

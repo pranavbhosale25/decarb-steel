@@ -88,3 +88,5 @@ Hoffmann, Elina; Karplus, Valerie J.; Pistorius, P. Christiaan (2024). *decarbST
 ## Known model issues
 
 Known source-workbook quirks, corrected web-port defects, and fidelity-test limitations are documented in [KNOWN_MODEL_ISSUES.md](KNOWN_MODEL_ISSUES.md).
+
+The *Calculation mode* input selects the original workbook formulas (default) or corrected formulas. Each correction, and each fix to the web port, is summarised in [FIXED_CALCULATIONS.md](../FIXED_CALCULATIONS.md).

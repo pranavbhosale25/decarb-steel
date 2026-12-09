@@ -23,7 +23,7 @@ python -m pip install -e '.[tables,plots]'
 
 ## Configure in JSON, then run
 
-Edit [examples/scenarios/my_plant.json](examples/scenarios/my_plant.json) for a small scenario containing just overrides, or copy [all_inputs.json](examples/scenarios/all_inputs.json) for every base and advanced control. Omitted values use the fixed `v5-defaults` baseline. There are 15 base and 79 advanced controls; seven are read-only source displays and ten editable controls are inactive in the reference engine.
+Edit [examples/scenarios/my_plant.json](examples/scenarios/my_plant.json) for a small scenario containing just overrides, or copy [all_inputs.json](examples/scenarios/all_inputs.json) for every base and advanced control. Omitted values use the fixed `v5-defaults` baseline. There are 16 base and 79 advanced controls; six are read-only source displays and six editable controls are inactive in the reference engine.
 
 ```python
 from decarbsteel import load_scenario, run
@@ -38,6 +38,19 @@ print(route.metrics.total_emissions_kg_co2_per_tls)
 results.to_json("results.json")
 results.to_csv("metrics.csv")
 ```
+
+### Original or corrected formulas
+
+By default the library reproduces the Excel workbook exactly, including its known formula errors. To use the corrected formulas described in [FIXED_CALCULATIONS.md](../FIXED_CALCULATIONS.md), set the calculation mode:
+
+```python
+from decarbsteel import ScenarioDefinition, calculate, run
+
+corrected = run(ScenarioDefinition(overrides={"base": {"model_behavior": "corrected-v1"}}))
+# or: calculate({"MODEL_BEHAVIOR": "corrected-v1"})
+```
+
+The value is saved with the scenario, so a scenario exported from the website in corrected mode reproduces in Python.
 
 A default run is simply `run()`. Direct overrides work too: `calculate({"B6": 100, "B41": 0.92})`. Results include immutable pathways/processes, diagnostics, exact inputs, source hashes, and a replay fingerprint. All pathway costs are USD/t liquid steel; emissions are kg CO2/t liquid steel.
 

@@ -226,6 +226,7 @@ def compute_bf_with_h2_injection(
     h2_injected_qty_kg_per_thm: float,
     limestone_qty_per_thm: float,
     h2_supply: Any,
+    corrected: bool = False,
 ) -> Any:
     """Port of computeBfWithH2Injection; source line 173. See module source reference."""
     rollup = rollup_materials(
@@ -242,7 +243,10 @@ def compute_bf_with_h2_injection(
                 "price": p["bfGradePelletPrice"],
                 "scope3Factor": p["bfGradePelletScope3"],
             },
-            {"quantity": mass_iron_qty_per_thm, "price": p["sinterScope3"]},
+            {
+                "quantity": mass_iron_qty_per_thm,
+                "price": p["scrapPrice"] if corrected else p["sinterScope3"],
+            },
             {
                 "quantity": h2_injected_qty_kg_per_thm,
                 "price": h2_supply["costUsdPerKg"],
@@ -252,7 +256,7 @@ def compute_bf_with_h2_injection(
             },
             {
                 "quantity": limestone_qty_per_thm,
-                "price": p["scrapScope3"],
+                "price": p["limestonePrice"] if corrected else p["scrapScope3"],
                 "scope1Factor": p["limestoneScope1"],
             },
         ]

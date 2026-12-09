@@ -47,6 +47,8 @@ export interface ToggleInputSpec extends BaseInputSpec {
 export interface DropdownInputSpec extends BaseInputSpec {
   readonly control: 'dropdown';
   readonly options: readonly string[];
+  /** Display text per option when the stored value is a machine identifier. */
+  readonly optionLabels?: Readonly<Record<string, string>>;
   readonly defaultValue: string;
 }
 

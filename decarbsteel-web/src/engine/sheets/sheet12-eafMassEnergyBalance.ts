@@ -82,6 +82,28 @@ export interface EafBlockResult {
   massLimePerTls: number;
 }
 
+/**
+ * Steel composition per tonne of liquid steel: D7 = D4*(1-D5) and D8 = D4*D5,
+ * with D5 = B26. Every block's steel enthalpy and the HM/pig-iron carbon balance
+ * read these live. Earlier web versions pinned them at the 0.1% default (999 kg
+ * Fe, 1 kg C), so B26 never reached the energy balance (TS-002).
+ */
+function steelCMass(pctCInSteel: number): number {
+  return 1000 * pctCInSteel; // D8
+}
+
+/**
+ * Enthalpy of 1 tonne of liquid steel leaving any EAF block (kJ): Fe and C at
+ * tapping temperature, from D7 and D8. One shared function so no block can
+ * drift from the others. Scrap G134+G135, DRI G279+G280, HM F408/F409, pig F537/F538.
+ */
+export function steelProductEnthalpy(pctCInSteel: number): number {
+  return (
+    ENTHALPY_CONSTANTS.c364 * ((1000 * (1 - pctCInSteel)) / MW.fe) + // Fe, D7
+    ENTHALPY_CONSTANTS.c371 * (steelCMass(pctCInSteel) / MW.c) // C, D8
+  );
+}
+
 // --------------------------------------------------------------------------
 // Scrap-only block (rows 44-151)
 // --------------------------------------------------------------------------
@@ -91,6 +113,7 @@ export function computeEafScrapOnly(
   sio2FractionScrap: number,
   pctCInSteel: number,
   ngQuantityMmbtu: number,
+  corrected = false,
 ): { block: EafBlockResult; heatLossesAbsolute: number } {
   const basis = 1000; // D47
   const massSio2Scrap = basis * sio2FractionScrap; // D49
@@ -112,7 +135,8 @@ export function computeEafScrapOnly(
   // Carbon/O2 balance (rows 88-101)
   const massCNg = (ngQuantityMmbtu * MJ_PER_MMBTU) / CH4_LHV * (MW.c / MW.ch4); // D88
   const totalCTarget = 30; // D90 (0.03 * 1000)
-  const massInjectedCarbon = totalCTarget; // D91 — scrap block does NOT subtract NG's carbon here (workbook quirk)
+  // D91 = D90: the workbook does not subtract the carbon already supplied by NG (WB-011).
+  const massInjectedCarbon = corrected ? Math.max(0, totalCTarget - massCNg) : totalCTarget;
   const molesCNg = massCNg / MW.c; // D92
   const molesO2Ng = molesCNg; // D93
   const molesCo2Ng = molesCNg; // D94 (D95 = mass CO2 formed, a display-only cell never consumed downstream — omitted)
@@ -133,10 +157,7 @@ export function computeEafScrapOnly(
     ENTHALPY_CONSTANTS.c220 * totalMolesO2 + // G128 (=0)
     ENTHALPY_CONSTANTS.c69 * (molesCNg + molesCInjected); // G129 (=0)
 
-  const massSteelStream = 999; // F134 = D7 = basis*(1-pctCInSteel), pinned via 999 default
-  const outputEnthalpySteel =
-    ENTHALPY_CONSTANTS.c364 * (massSteelStream / MW.fe) + // G134
-    ENTHALPY_CONSTANTS.c371 * ((basis * pctCInSteel) / MW.c); // G135
+  const outputEnthalpySteel = steelProductEnthalpy(pctCInSteel); // G134 + G135
   // G136 = SUM(F136:F140)*J7*1000, where F136:F140 = [FeO, SiO2, Al2O3(=0), CaO, MgO] masses,
   // i.e. J7 * total slag mass (D80) — an Excel array-broadcast formula, not just the FeO term.
   const g136 = perTls.massSlag * -8.35401374434514;
@@ -189,6 +210,7 @@ export function computeEafDriDirect(
   ngQuantityMmbtu: number,
   eafDriFeedTemp: 'Hot' | 'Cold',
   heatLossesAbsolute: number,
+  corrected = false,
 ): EafBlockResult {
   const basicity = 1.5;
 
@@ -226,11 +248,14 @@ export function computeEafDriDirect(
   const massCDriTls = massDriPerTls * dri.cFractionDri; // D224
   const massCNg = ((ngQuantityMmbtu * MJ_PER_MMBTU) / CH4_LHV) * (MW.c / MW.ch4); // D225
   const totalCTarget = 30; // D227
-  const massInjectedCarbon = Math.max(0, totalCTarget - massCDriTls); // D228
+  const massInjectedCarbon = Math.max(0, totalCTarget - massCDriTls - (corrected ? massCNg : 0)); // D228 (WB-011: no NG term in the workbook)
   const molesCNg = massCNg / MW.c; // D229
   const molesO2Ng = molesCNg; // D230
   const molesCo2Ng = molesCNg; // D231 (D232 = mass CO2 formed, display-only — omitted, see scrap-only block note)
-  const molesCDriBlownOut = (massCDriTls - 1) / MW.c; // D233 (D223=1, fixed)
+  // D233 = (D224 - D223) / 12. D223 is a typed-in 1 kg, unlike the HM and pig-iron
+  // blocks (D354/D483 = D4*D5), so it ignores B26 (WB-011). corrected-v1 uses B26.
+  const massCSteel = corrected ? steelCMass(pctCInSteel) : 1;
+  const molesCDriBlownOut = (massCDriTls - massCSteel) / MW.c;
   const molesO2Dri = molesCDriBlownOut * 0.5; // D234
   const molesCoDri = molesCDriBlownOut; // D235
   const massCoDri = molesCoDri * MW.co; // D236
@@ -264,15 +289,13 @@ export function computeEafDriDirect(
     ENTHALPY_CONSTANTS.c220 * totalMolesO2 + // G273 (=0)
     ENTHALPY_CONSTANTS.c69 * ((massCNg + massInjectedCarbon) / MW.c); // G274 (=0)
 
-  const outputEnthalpySteel =
-    ENTHALPY_CONSTANTS.c364 * (999 / MW.fe) + // G279
-    ENTHALPY_CONSTANTS.c371 * (1 / MW.c); // G280
+  const outputEnthalpySteel = steelProductEnthalpy(pctCInSteel); // G279 + G280
   // G281 = SUM(F281:F285)*J14*1000 = slagTls.massSlag * J14 * 1000 (array-broadcast, see Scrap-only note).
   const g281 = slagTls.massSlag * -8.377283654515315;
   const outputEnthalpyOffGas =
-    ENTHALPY_CONSTANTS.c322 * molesCoInjected + // G286 (uses ONLY injected-carbon CO moles — DRI-carbon CO's
-    // mass is included in the 'Total' mass column (F286=D240+D236) but its enthalpy is not separately
-    // counted here — a workbook quirk, preserved verbatim rather than "corrected")
+    // G286 counts only injected-carbon CO moles. DRI-carbon CO is in the mass total
+    // (F286 = D240 + D236) but not the enthalpy (WB-011). corrected-v1 counts both.
+    ENTHALPY_CONSTANTS.c322 * (molesCoInjected + (corrected ? molesCoDri : 0)) +
     ENTHALPY_CONSTANTS.c327 * molesCo2Ng; // G287
 
   const totalOutputEnthalpy = outputEnthalpySteel + g281 * 1000 + outputEnthalpyOffGas;
@@ -319,6 +342,7 @@ export function computeEafHotMetalLike(
    * (charged cold, at 298K) — the one real physical difference between the two
    * otherwise-identical blocks. */
   primaryChargedMolten: boolean,
+  corrected = false,
 ): EafBlockResult {
   const basicity = 1.5;
 
@@ -354,11 +378,11 @@ export function computeEafHotMetalLike(
   const massCPrimaryTls = massPrimaryPerTls * cFractionPrimary;
   const massCNg = ((ngQuantityMmbtu * MJ_PER_MMBTU) / CH4_LHV) * (MW.c / MW.ch4);
   const totalCTarget = 30;
-  const massInjectedCarbon = Math.max(0, totalCTarget - massCPrimaryTls);
+  const massInjectedCarbon = Math.max(0, totalCTarget - massCPrimaryTls - (corrected ? massCNg : 0)); // D359/D488 (WB-011)
   const molesCNg = massCNg / MW.c;
   const molesO2Ng = molesCNg;
   const molesCo2Ng = molesCNg;
-  const molesCPrimaryBlownOut = (massCPrimaryTls - 1) / MW.c; // steel retains 1 kg C
+  const molesCPrimaryBlownOut = (massCPrimaryTls - steelCMass(pctCInSteel)) / MW.c; // D364/D493, steel carbon D354/D483 = D4*D5
   const molesO2Primary = molesCPrimaryBlownOut * 0.5;
   const molesCoPrimary = molesCPrimaryBlownOut;
   const molesCInjected = massInjectedCarbon / MW.c;
@@ -390,7 +414,7 @@ export function computeEafHotMetalLike(
     ENTHALPY_CONSTANTS.c220 * totalMolesO2 + // =0
     ENTHALPY_CONSTANTS.c69 * ((massCNg + massInjectedCarbon) / MW.c); // =0
 
-  const outputEnthalpySteel = ENTHALPY_CONSTANTS.c364 * (999 / MW.fe) + ENTHALPY_CONSTANTS.c371 * (1 / MW.c);
+  const outputEnthalpySteel = steelProductEnthalpy(pctCInSteel); // rows 408-409 / 537-538
   // Slag enthalpy: SUM of all slag component masses * slagDensityFactor * 1000 (array-broadcast, as in the other blocks).
   const gSlag = slagTls.massSlag * slagDensityFactor;
   const outputEnthalpyOffGas =
@@ -455,12 +479,13 @@ const NG_QUANTITY_PIG_IRON = 0.44; // C214
 const SLAG_DENSITY_FACTOR_HM = -8.354177922927029; // J34
 const SLAG_DENSITY_FACTOR_PIG = -8.354177922927029; // J44 (numerically identical to J34)
 
-export function computeEafBlocks(inputs: EafBlocksInputs): EafBlocksResult {
+export function computeEafBlocks(inputs: EafBlocksInputs, corrected = false): EafBlocksResult {
   const { block: scrapOnly, heatLossesAbsolute } = computeEafScrapOnly(
     inputs.feFractionScrap,
     inputs.sio2FractionScrap,
     inputs.pctCInSteel,
     NG_QUANTITY_SCRAP,
+    corrected,
   );
 
   const driDirectBf = computeEafDriDirect(
@@ -473,6 +498,7 @@ export function computeEafBlocks(inputs: EafBlocksInputs): EafBlocksResult {
     NG_QUANTITY_DRI_DIRECT,
     inputs.eafDriFeedTemp,
     heatLossesAbsolute,
+    corrected,
   );
 
   const driDirectDr = computeEafDriDirect(
@@ -485,6 +511,7 @@ export function computeEafBlocks(inputs: EafBlocksInputs): EafBlocksResult {
     NG_QUANTITY_DRI_DIRECT,
     inputs.eafDriFeedTemp,
     heatLossesAbsolute,
+    corrected,
   );
 
   const hotMetalFromEsf = computeEafHotMetalLike(
@@ -499,6 +526,7 @@ export function computeEafBlocks(inputs: EafBlocksInputs): EafBlocksResult {
     SLAG_DENSITY_FACTOR_HM,
     heatLossesAbsolute,
     true,
+    corrected,
   );
 
   const pigIron = computeEafHotMetalLike(
@@ -513,6 +541,7 @@ export function computeEafBlocks(inputs: EafBlocksInputs): EafBlocksResult {
     SLAG_DENSITY_FACTOR_PIG,
     heatLossesAbsolute,
     false,
+    corrected,
   );
 
   return { scrapOnly, driDirectBf, driDirectDr, hotMetalFromEsf, pigIron };

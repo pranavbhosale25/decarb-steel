@@ -5,6 +5,7 @@
   "baseline": "v5-defaults",
   "overrides": {
     "base": {
+      "model_behavior": "workbook-v5",
       "carbon_price_usd_per_tco2": 0,
       "green_electricity": false,
       "pellet_grade_dri_eaf": "DR-Grade",
@@ -91,7 +92,7 @@
         "natural_gas_scope1_per_mmbtu": 52.91,
         "natural_gas_electricity_equiv": 0.1806,
         "natural_gas_scope1_per_ton": 2507.5829,
-        "eaf_bof_electrodes": 3.663,
+        "eaf_bof_electrodes_scope1": 3.663,
         "hydrogen_on_site": 0
       },
       "scope_2_emissions_factors": {

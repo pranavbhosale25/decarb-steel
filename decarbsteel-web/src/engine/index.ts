@@ -3,6 +3,8 @@
  * Pure function, no I/O — safe to call synchronously from the UI.
  */
 export { calculate } from './exhaustiveResults.ts';
+export { MODEL_BEHAVIORS, DEFAULT_MODEL_BEHAVIOR, MODEL_BEHAVIOR_KEY, isModelBehavior } from './modelBehavior.ts';
+export type { ModelBehavior } from './modelBehavior.ts';
 export { resolveInputs, resolveMaterialPrices } from './resolveInputs.ts';
 export type { EngineInputs, EngineResults, MetricSet, PathwayResult } from './types.ts';
 export type { ProcessModel, DriVariantRollups } from './processModel.ts';

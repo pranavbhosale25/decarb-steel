@@ -5,6 +5,7 @@
  */
 import type { MaterialPrices } from './constants/materialPrices.ts';
 import type { ProcessModel } from './processModel.ts';
+import type { ModelBehavior } from './modelBehavior.ts';
 import type { CapexScenarios } from './sheets/sheet06-productionCost.ts';
 import { DEFAULT_CAPEX_SCENARIOS } from './sheets/sheet06-productionCost.ts';
 
@@ -15,6 +16,16 @@ import { DEFAULT_CAPEX_SCENARIOS } from './sheets/sheet06-productionCost.ts';
  * since that resolution is itself part of the modeled calculation chain.
  */
 export interface EngineInputs {
+  /** Calculation behaviour (not a workbook cell). Omitted means 'workbook-v5'. */
+  modelBehavior?: ModelBehavior;
+  /** B5 — Mean Steel Worker Salary, hourly ($/h). Omitted means the workbook default. */
+  meanSteelWorkerSalaryHourly?: number;
+  /** B11 — Annual Capacity (Mt/year) */
+  annualCapacity?: number;
+  /** B12 — Annual Production (Mt/year) */
+  annualProduction?: number;
+  /** B13 — Plant Lifetime (years) */
+  plantLifetime?: number;
   /** B6 — Carbon Price ($/tCO2) */
   carbonPriceUsdPerTco2: number;
   /** B16 — Green Electricity toggle */

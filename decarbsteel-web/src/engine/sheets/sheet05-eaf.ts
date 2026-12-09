@@ -84,6 +84,15 @@ function commonMaterialsRollup(
   return rollup;
 }
 
+/**
+ * Electrodes Scope 1 factor (kg CO2 per kg electrode). The workbook's E8 is
+ * B97/1000, the electrode PRICE divided by 1000 (~0.0037), and never reads the
+ * stated factor B110 = 3.663 (WB-005). corrected-v1 uses B110.
+ */
+function electrodesScope1Factor(p: MaterialPrices, corrected: boolean): number {
+  return corrected ? p.eafBofElectrodesScope1 : p.electrodesPrice / 1000;
+}
+
 // --------------------------------------------------------------------------
 // Scrap-only (rows 5-24)
 // --------------------------------------------------------------------------
@@ -93,9 +102,9 @@ export function computeEafScrapCostEmissions(
   p: MaterialPrices,
   block: EafBlockResult,
   greenElectricity: boolean,
+  corrected = false,
 ): MaterialRollup {
-  const electrodesScope1 = p.electrodesPrice / 1000; // E8 quirk: reuses the price cell as a Scope1 factor
-  return commonMaterialsRollup(p, block, block.nm3O2PerTls, NG_QUANTITY_STANDARD, electrodesScope1, greenElectricity);
+  return commonMaterialsRollup(p, block, block.nm3O2PerTls, NG_QUANTITY_STANDARD, electrodesScope1Factor(p, corrected), greenElectricity);
 }
 
 // --------------------------------------------------------------------------
@@ -108,11 +117,12 @@ export function computeEafDriCommonCostEmissions(
   grade: PelletGrade,
   block: EafBlockResult,
   greenElectricity: boolean,
+  corrected = false,
 ): MaterialRollup {
-  // DR-grade quirk: 'I273' = totalMolesO2 * O2 molar mass (a mass, mislabeled as Nm3).
-  const oxygenNm3 = grade === 'BF-Grade' ? block.nm3O2PerTls : block.totalMolesO2PerTls * MW.o2;
-  const electrodesScope1 = p.electrodesPrice / 1000;
-  return commonMaterialsRollup(p, block, oxygenNm3, NG_QUANTITY_STANDARD, electrodesScope1, greenElectricity);
+  // WB-003: the workbook's DR-grade oxygen row reads I273 = moles O2 x 32 (kg), not
+  // Nm3 like every other block. corrected-v1 uses the ideal-gas Nm3 for both grades.
+  const oxygenNm3 = corrected || grade === 'BF-Grade' ? block.nm3O2PerTls : block.totalMolesO2PerTls * MW.o2;
+  return commonMaterialsRollup(p, block, oxygenNm3, NG_QUANTITY_STANDARD, electrodesScope1Factor(p, corrected), greenElectricity);
 }
 
 /** Rows 90/93/96/99/102/105 (BF-grade) or 109/112/115/118/121/124 (DR-grade) — one per DRI variant. */
@@ -141,10 +151,12 @@ export function computeEafHotMetalCommonCostEmissions(
   p: MaterialPrices,
   block: EafBlockResult,
   greenElectricity: boolean,
+  corrected = false,
 ): MaterialRollup {
-  const electrodesScope1 = p.electrodesPrice / 1000;
-  const limeQuirkFluxTotal = block.massDolomaPerTls + block.massLimePerTls;
-  return commonMaterialsRollup(p, block, block.nm3O2PerTls, 0, electrodesScope1, greenElectricity, limeQuirkFluxTotal);
+  // WB-006: the workbook's Burnt Lime row reads D390 (lime + doloma) instead of
+  // D389 (lime only). corrected-v1 uses the lime mass.
+  const limeQuantity = corrected ? block.massLimePerTls : block.massDolomaPerTls + block.massLimePerTls;
+  return commonMaterialsRollup(p, block, block.nm3O2PerTls, 0, electrodesScope1Factor(p, corrected), greenElectricity, limeQuantity);
 }
 
 /** Rows 173/176/179/182/185/188 (BF-grade) or 192/195/198/201/204/207 (DR-grade). */
@@ -173,10 +185,12 @@ export function computeEafPigIronCostEmissions(
   block: EafBlockResult,
   pigIronMaterial: MaterialRollup, // '1. Blast Furnace' conventional-BF output (computeBfConventional)
   greenElectricity: boolean,
+  corrected = false,
 ): MaterialRollup {
-  // Workbook quirk: Electrodes Scope1 here references a blank cell (Model Inputs &
-  // Outputs!B303), not the standard electrodes-price cell every other block uses.
-  const common = commonMaterialsRollup(p, block, block.nm3O2PerTls, NG_QUANTITY_STANDARD, 0, greenElectricity);
+  // WB-004: the workbook's E215 references blank cell B303, so pig-iron electrode
+  // Scope 1 is 0. corrected-v1 uses the same factor as every other EAF block.
+  const electrodesScope1 = corrected ? p.eafBofElectrodesScope1 : 0;
+  const common = commonMaterialsRollup(p, block, block.nm3O2PerTls, NG_QUANTITY_STANDARD, electrodesScope1, greenElectricity);
   const qtyTons = block.massPrimaryPerTls / 1000;
   return {
     variableCost: common.variableCost + qtyTons * pigIronMaterial.variableCost,

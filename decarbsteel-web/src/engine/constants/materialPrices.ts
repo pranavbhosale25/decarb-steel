@@ -30,6 +30,7 @@ export interface MaterialPrices {
   limestoneScope1: number; // B106 = 440
   naturalGasScope1PerMmbtu: number; // B107 = 52.91
   naturalGasScope1PerTon: number; // B109 = 2507.58
+  eafBofElectrodesScope1: number; // B110 = 3.663 kg CO2/kg electrode. The workbook never reads it (WB-005); corrected-v1 does
 
   electricityConventionalScope2: number; // B113 = 0.39
   electricityGreenScope2: number; // B114 = 0
@@ -74,6 +75,7 @@ export const DEFAULT_MATERIAL_PRICES: MaterialPrices = {
   limestoneScope1: 440,
   naturalGasScope1PerMmbtu: 52.91,
   naturalGasScope1PerTon: 2507.5829383886253,
+  eafBofElectrodesScope1: 3.663,
 
   electricityConventionalScope2: 0.39,
   electricityGreenScope2: 0,

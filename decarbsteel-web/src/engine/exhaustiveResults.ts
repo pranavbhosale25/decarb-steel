@@ -33,12 +33,13 @@ import {
   computeEafHotMetalCommonCostEmissions, computeEafHotMetalVariantCostEmissions, computeEafPigIronCostEmissions,
 } from './sheets/sheet05-eaf.ts';
 import {
-  computeProductionCost, resolveCapexRates, PATHWAY_ROW_TO_PRODUCTION_COST_ROW,
-  type ProductionCostSizing, type ProductionCostResult,
+  computeProductionCost, resolveCapexRates, validateFinancialAssumptions, DEFAULT_FINANCIAL_ASSUMPTIONS,
+  PATHWAY_ROW_TO_PRODUCTION_COST_ROW, type FinancialAssumptions, type ProductionCostSizing, type ProductionCostResult,
 } from './sheets/sheet06-productionCost.ts';
 import { computeOnsiteH2Production } from './sheets/sheet08-hydrogenProduction.ts';
 import type { MaterialRollup } from './sheets/materialsCostHelper.ts';
 import type { ProcessModel } from './processModel.ts';
+import { DEFAULT_MODEL_BEHAVIOR, isCorrectedBehavior } from './modelBehavior.ts';
 
 const ELECTRODE_QTY_BOF = 0.11 * 293; // Model Inputs & Outputs!C134 = 293 (fixed constant), '4. Basic Oxygen Furnace' row9
 
@@ -61,8 +62,9 @@ function buildDriVariants(
   ngH2Split: ReturnType<typeof computeNgH2Split>,
   h2Energy: ReturnType<typeof computeH2PreheatEnergy>,
   h2Supply: ReturnType<typeof computeH2Supply>,
+  corrected = false,
 ): DriVariantSet {
-  const base = computeDriBase(p, grade, driYieldPerBasis, greenElectricity);
+  const base = computeDriBase(p, grade, driYieldPerBasis, greenElectricity, corrected);
   const h2MassForReduction = 2 * row88Value;
   const h2SupplyForSheet02 = {
     costUsdPerKg: h2Supply.costUsdPerKg,
@@ -76,7 +78,7 @@ function buildDriVariants(
     h2Elec: computeDriH2ElectricityPreheat(base, p, greenElectricity, ngH2Split.coEquivalent, h2MassForReduction, h2SupplyForSheet02, h2Energy.h2PreheatEnergyLowScenario),
     h2Ng: computeDriH2NgPreheat(base, p, ngH2Split.coEquivalent, h2MassForReduction, h2SupplyForSheet02, h2Energy.ngEquivalentEnergy),
     h2H2: computeDriH2H2Preheat(base, p, ngH2Split.coEquivalent, h2MassForReduction, h2SupplyForSheet02, h2Energy.h2EquivalentEnergy),
-    flex: computeDriFlex(base, p, ngH2Split.combinedSplitOutput, ngH2Split.ngSplitOutput, ngH2Split.electricitySplitOutput, h2SupplyForSheet02, h2MassForReduction),
+    flex: computeDriFlex(base, p, ngH2Split.combinedSplitOutput, ngH2Split.ngSplitOutput, ngH2Split.electricitySplitOutput, h2SupplyForSheet02, h2MassForReduction, corrected),
   };
 }
 
@@ -92,8 +94,21 @@ function toMetricSet(rollup: MaterialRollup, capex: number, maintenance: number,
   };
 }
 
+/**
+ * Evaluate all 53 pathways. `inputs.modelBehavior` selects the original workbook
+ * formulas ('workbook-v5', the default) or the corrected ones ('corrected-v1');
+ * see modelBehavior.ts.
+ */
 export function calculate(inputs: EngineInputs): EngineResults {
+  const corrected = isCorrectedBehavior(inputs.modelBehavior ?? DEFAULT_MODEL_BEHAVIOR);
   const p = inputs.materialPrices;
+  const finance: FinancialAssumptions = {
+    annualCapacity: inputs.annualCapacity ?? DEFAULT_FINANCIAL_ASSUMPTIONS.annualCapacity,
+    annualProduction: inputs.annualProduction ?? DEFAULT_FINANCIAL_ASSUMPTIONS.annualProduction,
+    plantLifetime: inputs.plantLifetime ?? DEFAULT_FINANCIAL_ASSUMPTIONS.plantLifetime,
+    hourlyWage: inputs.meanSteelWorkerSalaryHourly ?? DEFAULT_FINANCIAL_ASSUMPTIONS.hourlyWage,
+  };
+  validateFinancialAssumptions(finance);
 
   // --- Level 1: BF operational constraints (resolves MAX sentinels) ---
   const constraints = computeBfOperationalConstraints(inputs.scrapRatioInBf, inputs.driRatioInBf, inputs.combineWithH2Injection);
@@ -108,8 +123,8 @@ export function calculate(inputs: EngineInputs): EngineResults {
 
   const esfMassBf = computeEsfMassBalance(driBf, SIO2_AL2O3_RATIO_BF_GRADE, inputs.cContentOfHotMetal);
   const esfMassDr = computeEsfMassBalance(driDr, SIO2_AL2O3_RATIO_DR_GRADE, inputs.cContentOfHotMetal);
-  const esfElecBf = computeEsfEnergyBalance(esfMassBf, SLAG_ENTHALPY_DENSITY_FACTOR_BF, inputs.esfDriFeedTemp, inputs.eafDriFeedTemp);
-  const esfElecDr = computeEsfEnergyBalance(esfMassDr, SLAG_ENTHALPY_DENSITY_FACTOR_DR, inputs.esfDriFeedTemp, inputs.eafDriFeedTemp);
+  const esfElecBf = computeEsfEnergyBalance(esfMassBf, SLAG_ENTHALPY_DENSITY_FACTOR_BF, inputs.esfDriFeedTemp, inputs.eafDriFeedTemp, corrected);
+  const esfElecDr = computeEsfEnergyBalance(esfMassDr, SLAG_ENTHALPY_DENSITY_FACTOR_DR, inputs.esfDriFeedTemp, inputs.eafDriFeedTemp, corrected);
 
   const eaf = computeEafBlocks({
     feFractionScrap: inputs.feFractionScrap,
@@ -123,7 +138,7 @@ export function calculate(inputs: EngineInputs): EngineResults {
     eafHmShare: inputs.eafHmShare,
     eafPigIronShare: inputs.eafPigIronShare,
     eafDriFeedTemp: inputs.eafDriFeedTemp,
-  });
+  }, corrected);
 
   // --- Level 3: hydrogen supply ---
   const h2Raw = computeH2Supply(
@@ -148,12 +163,12 @@ export function calculate(inputs: EngineInputs): EngineResults {
   };
 
   // --- Level 4a: DRI variant cost/emissions (sheet 2), both grades ---
-  const driVariantsBf = buildDriVariants(p, 'BF-Grade', driBf.driYieldPerBasis, driBf.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyBf, h2Raw);
-  const driVariantsDr = buildDriVariants(p, 'DR-Grade', driDr.driYieldPerBasis, driDr.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyDr, h2Raw);
+  const driVariantsBf = buildDriVariants(p, 'BF-Grade', driBf.driYieldPerBasis, driBf.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyBf, h2Raw, corrected);
+  const driVariantsDr = buildDriVariants(p, 'DR-Grade', driDr.driYieldPerBasis, driDr.row88Value, inputs.greenElectricity, inputs.driCcsCaptureRate, ngH2Split, h2EnergyDr, h2Raw, corrected);
 
   // --- Level 4b: ESF variant cost/emissions (sheet 3), both grades ---
-  const esfBaseBf = computeEsfBase(p, esfMassBf.massSlagNet, esfMassBf.massFluxTotal, esfMassBf.massCarbonTotal, esfMassBf.massCoGas, esfElecBf, inputs.greenElectricity);
-  const esfBaseDr = computeEsfBase(p, esfMassDr.massSlagNet, esfMassDr.massFluxTotal, esfMassDr.massCarbonTotal, esfMassDr.massCoGas, esfElecDr, inputs.greenElectricity);
+  const esfBaseBf = computeEsfBase(p, esfMassBf.massSlagNet, esfMassBf.massFluxTotal, esfMassBf.massCarbonTotal, esfMassBf.massCoGas, esfElecBf, inputs.greenElectricity, corrected);
+  const esfBaseDr = computeEsfBase(p, esfMassDr.massSlagNet, esfMassDr.massFluxTotal, esfMassDr.massCarbonTotal, esfMassDr.massCoGas, esfElecDr, inputs.greenElectricity, corrected);
   const esfVariantsBf: DriVariantSet = {
     ng: computeEsfWithDriVariant(esfBaseBf, esfMassBf.massDriBasis / 1000, driVariantsBf.ng),
     ngCcs: computeEsfWithDriVariant(esfBaseBf, esfMassBf.massDriBasis / 1000, driVariantsBf.ngCcs),
@@ -206,7 +221,7 @@ export function calculate(inputs: EngineInputs): EngineResults {
   const bfH2Injection = computeBfWithH2Injection(
     p, inputs.cContentOfHotMetal,
     constraints.h2OnlyBlock.cokeKgPerThm / 1000, constraints.h2OnlyBlock.massPellet / 1000, constraints.h2OnlyBlock.massIron / 1000,
-    constraints.h2OnlyBlock.h2InjectionQtyKgPerThm, constraints.h2OnlyBlock.limestoneKgPerThm / 1000, h2SupplyFull,
+    constraints.h2OnlyBlock.h2InjectionQtyKgPerThm, constraints.h2OnlyBlock.limestoneKgPerThm / 1000, h2SupplyFull, corrected,
   );
 
   // --- Level 4d: BOF (sheet 4) ---
@@ -214,15 +229,15 @@ export function calculate(inputs: EngineInputs): EngineResults {
   const withHm = (source: MaterialRollup) => computeBofWithHotMetalSource(bofBase, bofMass.massHmPerTls, source);
 
   // --- Level 4e: EAF (sheet 5) ---
-  const eafScrap = computeEafScrapCostEmissions(p, eaf.scrapOnly, inputs.greenElectricity);
-  const eafDriCommonBf = computeEafDriCommonCostEmissions(p, 'BF-Grade', eaf.driDirectBf, inputs.greenElectricity);
-  const eafDriCommonDr = computeEafDriCommonCostEmissions(p, 'DR-Grade', eaf.driDirectDr, inputs.greenElectricity);
+  const eafScrap = computeEafScrapCostEmissions(p, eaf.scrapOnly, inputs.greenElectricity, corrected);
+  const eafDriCommonBf = computeEafDriCommonCostEmissions(p, 'BF-Grade', eaf.driDirectBf, inputs.greenElectricity, corrected);
+  const eafDriCommonDr = computeEafDriCommonCostEmissions(p, 'DR-Grade', eaf.driDirectDr, inputs.greenElectricity, corrected);
   const withEafDriBf = (variant: MaterialRollup) => computeEafDriVariantCostEmissions(eafDriCommonBf, eaf.driDirectBf.massPrimaryPerTls, variant);
   const withEafDriDr = (variant: MaterialRollup) => computeEafDriVariantCostEmissions(eafDriCommonDr, eaf.driDirectDr.massPrimaryPerTls, variant);
-  const eafHmCommon = computeEafHotMetalCommonCostEmissions(p, eaf.hotMetalFromEsf, inputs.greenElectricity);
+  const eafHmCommon = computeEafHotMetalCommonCostEmissions(p, eaf.hotMetalFromEsf, inputs.greenElectricity, corrected);
   const withEafHm = (variant: MaterialRollup) => computeEafHotMetalVariantCostEmissions(eafHmCommon, eaf.hotMetalFromEsf.massPrimaryPerTls, variant);
   const pigIronMaterial = bfConventional;
-  const eafPigIron = computeEafPigIronCostEmissions(p, eaf.pigIron, pigIronMaterial, inputs.greenElectricity);
+  const eafPigIron = computeEafPigIronCostEmissions(p, eaf.pigIron, pigIronMaterial, inputs.greenElectricity, corrected);
 
   // --- Level 6: assemble all 53 rows ---
   const bofSourceByRow: Record<number, MaterialRollup> = {
@@ -268,7 +283,7 @@ export function calculate(inputs: EngineInputs): EngineResults {
   const pathways: PathwayResult[] = PATHWAY_REGISTRY.map((meta) => {
     const bofSource = bofSourceByRow[meta.row];
     const rollup = bofSource !== undefined ? withHm(bofSource) : eafResultByRow[meta.row];
-    const productionCost = computeProductionCost(meta.row, inputs.maintenanceRate, productionCostSizing, capexRates);
+    const productionCost = computeProductionCost(meta.row, inputs.maintenanceRate, productionCostSizing, capexRates, finance);
     return {
       row: meta.row,
       pathway: meta.pathway,
@@ -282,7 +297,7 @@ export function calculate(inputs: EngineInputs): EngineResults {
   const productionCostByConfigRow: Record<number, ProductionCostResult> = {};
   for (const [pathwayRow, configRow] of Object.entries(PATHWAY_ROW_TO_PRODUCTION_COST_ROW)) {
     if (productionCostByConfigRow[configRow] === undefined) {
-      productionCostByConfigRow[configRow] = computeProductionCost(Number(pathwayRow), inputs.maintenanceRate, productionCostSizing, capexRates);
+      productionCostByConfigRow[configRow] = computeProductionCost(Number(pathwayRow), inputs.maintenanceRate, productionCostSizing, capexRates, finance);
     }
   }
 

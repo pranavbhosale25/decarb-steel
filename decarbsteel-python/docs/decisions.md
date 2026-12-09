@@ -1,6 +1,6 @@
 # Implementation decisions
 
-Implementation date: October 20, 2026. Behavior version: `decarbsteel-v5-typescript-compat-1`. Assumptions: `v5-defaults-1`. Package version: `0.1.0.dev0`. This is a local research development build, not a published or scientifically revalidated release.
+Implementation date: October 20, 2026. Behavior version: `decarbsteel-v5-typescript-compat-2` (December 2026: plant financial inputs and EAF steel composition now read live, and the `model_behavior` input selects `workbook-v5` or `corrected-v1` formulas; see `FIXED_CALCULATIONS.md`). Assumptions: `v5-defaults-1`. Package version: `0.1.0.dev0`. This is a local research development build, not a published or scientifically revalidated release.
 
 ## 1. Numerical scope and reference hierarchy
 

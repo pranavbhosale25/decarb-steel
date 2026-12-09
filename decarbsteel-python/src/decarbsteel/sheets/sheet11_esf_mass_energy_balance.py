@@ -124,31 +124,36 @@ SLAG_ENTHALPY_DENSITY_FACTOR_DR = -11.883781904418194
 # actual evaluation temperature (873K/298K) inside the 'Hot' branch : a
 # workbook cross-wiring quirk preserved verbatim (see sheet14-enthalpy.ts).
 def compute_esf_energy_balance(
-    mass: Any, slag_enthalpy_density_factor: float, esf_dri_feed_temp: Any, eaf_dri_feed_temp: Any
+    mass: Any,
+    slag_enthalpy_density_factor: float,
+    esf_dri_feed_temp: Any,
+    eaf_dri_feed_temp: Any,
+    corrected: bool = False,
 ) -> float:
     """Port of computeEsfEnergyBalance; source line 158. See module source reference."""
+    enthalpy_feed_temp = esf_dri_feed_temp if corrected else eaf_dri_feed_temp
     fe_enthalpy = (
-        fe_enthalpy_hot_or_cold(eaf_dri_feed_temp)
+        fe_enthalpy_hot_or_cold(enthalpy_feed_temp)
         if (esf_dri_feed_temp == "Hot")
         else ENTHALPY_CONSTANTS["c113"]
     )
     feo_enthalpy = (
-        enthalpy272_or150(eaf_dri_feed_temp)
+        enthalpy272_or150(enthalpy_feed_temp)
         if (esf_dri_feed_temp == "Hot")
         else ENTHALPY_CONSTANTS["c150"]
     )
     sio2_enthalpy = (
-        enthalpy281_or207(eaf_dri_feed_temp)
+        enthalpy281_or207(enthalpy_feed_temp)
         if (esf_dri_feed_temp == "Hot")
         else ENTHALPY_CONSTANTS["c207"]
     )
     al2o3_enthalpy = (
-        enthalpy232_or56(eaf_dri_feed_temp)
+        enthalpy232_or56(enthalpy_feed_temp)
         if (esf_dri_feed_temp == "Hot")
         else ENTHALPY_CONSTANTS["c56"]
     )
     c_enthalpy = (
-        enthalpy286_or69(eaf_dri_feed_temp)
+        enthalpy286_or69(enthalpy_feed_temp)
         if (esf_dri_feed_temp == "Hot")
         else ENTHALPY_CONSTANTS["c69"]
     )
