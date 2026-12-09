@@ -7,26 +7,19 @@
  * same editable controls the Advanced panel uses, bound to the same state),
  * and how to turn that sheet's engine intermediates into displayable sections.
  *
- * Sheet 14 ('Enthalpy Calculations') has no entry: it is a Shomate coefficient
- * lookup that sheets 10/11/12 call into, not a stage of the process. Its
- * contribution shows up inside those sheets' energy rows. That makes 13 pages
- * across 4 groups.
- *
- * ORDERING RULE — groups run in dependency order, sheets run in NUMERIC order
- * within each group. The two are not the same thing: the workbook's numbering
- * is not its dependency order (sheets 1-5 cost out processes whose mass
- * balances live in 9-13), so grouping by stage keeps causes ahead of
- * consequences, while numbering within a group keeps the nav predictable and
- * easy to cross-check against the .xlsx tabs. Keep both when adding a sheet.
+ * Navigation follows workbook numbering: cost and emissions (1-5), production
+ * cost (6), hydrogen supply (7-8), then mass and energy balances (9-14).
+ * Sheet 14 is an explanatory, read-only reference page rather than a table of
+ * editable inputs or a reproduction of the complete Excel enthalpy sheet.
  */
 import type { ProcessModel, MaterialRollup, DriVariantRollups } from '../engine';
 import { DRI_VARIANT_KEYS, DRI_VARIANT_LABELS } from '../engine';
 
 export const SHEET_GROUP_ORDER = [
-  'Mass & Energy Balances',
-  'Hydrogen Supply',
   'Cost & Emissions',
   'Production Cost',
+  'Hydrogen Supply',
+  'Mass & Energy Balances',
 ] as const;
 
 export type SheetGroup = (typeof SHEET_GROUP_ORDER)[number];
@@ -308,6 +301,36 @@ export const SHEET_REGISTRY: readonly SheetSpec[] = [
     ],
   },
 
+  {
+    id: 'sheet14',
+    sheetNumber: 14,
+    title: 'Enthalpy Calculations',
+    group: 'Mass & Energy Balances',
+    description:
+      'Read-only reference: the thermodynamic calculations that support the furnace energy balances. There are no configurable values on this page, and no values should be changed under sheet 14.',
+    inputCells: [],
+    build: () => [
+      {
+        title: 'What this sheet contains',
+        description:
+          'The Excel sheet contains heat-capacity coefficients, reference temperatures and enthalpy calculations for materials in the furnace balances. Enthalpy describes the heat content of a material at a given temperature.',
+        rows: [],
+      },
+      {
+        title: 'Where it is used',
+        description:
+          'Sheets 11 and 12 use these calculations in the electric smelting furnace (ESF) and electric arc furnace (EAF) energy balances. The web model implements the enthalpy calculations needed for its pathway results; this page explains their role rather than reproducing the complete Excel sheet.',
+        rows: [],
+      },
+      {
+        title: 'No inputs to configure',
+        description:
+          'Use Base inputs, Advanced inputs or the relevant process sheet to change a scenario. The model applies the enthalpy calculations automatically, including temperature-dependent values where required. Sheet 14 is supporting reference material, not a separate process to configure.',
+        rows: [],
+      },
+    ],
+  },
+
   // ===== Hydrogen Supply =====
   {
     id: 'sheet07',
@@ -475,9 +498,9 @@ export const SHEET_REGISTRY: readonly SheetSpec[] = [
   },
 ];
 
-/** Sheets belonging to a group, in registry order. */
+/** Sheets belonging to a group, in source-workbook order. */
 export function sheetsInGroup(group: SheetGroup): SheetSpec[] {
-  return SHEET_REGISTRY.filter(s => s.group === group);
+  return SHEET_REGISTRY.filter(s => s.group === group).sort((a, b) => a.sheetNumber - b.sheetNumber);
 }
 
 export function findSheet(id: string): SheetSpec | undefined {

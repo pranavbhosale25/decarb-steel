@@ -80,7 +80,9 @@ function App() {
           onAbout={() => setView('about')}
           onHowToUse={() => setView('how-to-use')}
         >
+          <span className="app__toolbar-label">Scenario</span>
           <ScenarioControls state={state} onImport={handleImport} />
+          <span className="app__workspace-label">Process model: sheets 1–14</span>
         </AppHeader>
         <ProcessModelView
           processModel={results.processModel}
@@ -148,9 +150,11 @@ function App() {
         onHowToUse={() => setView('how-to-use')}
       >
         <>
+          <span className="app__toolbar-label">Scenario</span>
           <ScenarioControls state={state} onImport={handleImport} />
-          <button type="button" className="app__process-btn" onClick={handleProcessModel}>
-            Process model (sheets 1–14)
+          <button type="button" className="app__process-btn app__process-link" onClick={handleProcessModel}>
+            Process model <span className="app__process-range">Sheets 1–14</span>
+            <span aria-hidden="true">→</span>
           </button>
         </>
       </AppHeader>

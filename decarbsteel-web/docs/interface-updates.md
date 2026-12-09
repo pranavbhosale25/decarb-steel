@@ -9,6 +9,9 @@
 - Added a prominent About section explaining that scenario inputs, imported JSON contents and calculated results are processed in the browser and not uploaded to the model team. Exported files are downloaded to the user's device for voluntary sharing.
 - Switching views now starts at the top, so opening About from a long results page shows its introduction and privacy information.
 - Removed the university subtitle beneath the application name and the About-page Cloudflare hosting/privacy-policy paragraph at the user's request. The scenario-data privacy explanation remains.
+- Separated the header into a brand and navigation row and a model tools row. Model, Sources, About and How to Use stay together; Import/Export are grouped under Scenario, with a distinct Process model entry on the right. On narrow screens, the controls stack and the header scrolls with the page to preserve space for inputs.
+- Ordered the process navigation to match the workbook: Cost & Emissions (1–5), Production Cost (6), Hydrogen Supply (7–8), then Mass & Energy Balances (9–14). Opening the process model starts with sheet 1.
+- Added sheet 14, Enthalpy Calculations, as an explanatory reference page with no editable controls. It describes the thermodynamic data and calculations used by sheets 11 and 12 and directs scenario changes to Base inputs, Advanced inputs or the relevant process sheet. Empty reference sections do not render numerical tables or receive stale-value dimming.
 
 ## Sources and decisions
 
@@ -26,7 +29,11 @@ Only these interface changes are included on main. All model calculations, input
 
 The main release is verified independently of the configurable-CCS branch. The baseline verification passed all 514 original web tests and all 707 Python tests, the production build, and Python lint, format and type checks. The 32 feature-specific CCS tests are excluded along with that feature. The updated How to Use revision also passes all 514 web tests and the production build. Browser checks confirm all four navigation tabs, help content, removal of the old dialog/subtitle/hosting paragraph, retained inputs, scenario export/import, 53 pathway results, process navigation, and light/dark layouts at desktop, tablet and mobile widths.
 
-The release's engine, input definitions, types and process-model registry were compared directly with the original pre-CCS baseline and are unchanged. Configurable CCS fields are absent from both the interface and exported scenarios.
+The release's engine, input definitions and types were compared directly with the original pre-CCS baseline and are unchanged. The process-model registry now includes the requested workbook ordering and sheet 14 explanation. Configurable CCS fields are absent from both the interface and exported scenarios.
+
+The header and workbook-order revision passes all 514 web tests, TypeScript compilation, the production build and ESLint on the edited TypeScript files. Browser checks cover all 14 sheet pages, the initial sheet 1 selection, the read-only sheet 14 page, sidebar collapse/expand, all four main tabs, changing and restoring a scenario through JSON, 94 exported inputs and 53 pathway results. Light and dark layouts were checked at widths of 320, 390, 768, 1024 and 1440 pixels without page overflow.
+
+Repository-wide ESLint still reports two pre-existing errors in unchanged calculation files: an empty interface in `sheet01-blastFurnace.ts` and a variable used only as a type in `sheet06-productionCost.ts`. These are outside the interface update; the production build and model tests pass.
 
 ## Deployment target
 

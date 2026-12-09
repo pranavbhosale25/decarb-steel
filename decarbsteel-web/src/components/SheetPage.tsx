@@ -29,41 +29,43 @@ function SectionTable({ section }: { section: SheetSection }) {
     <div className="sheet-section">
       <h3 className="sheet-section__title">{section.title}</h3>
       {section.description ? <p className="sheet-section__desc">{section.description}</p> : null}
-      <div className="sheet-section__scroll">
-        <table className="sheet-table">
-          <thead>
-            <tr>
-              {/* First column holds row labels, so its header stays blank. */}
-              <th scope="col" className="sheet-table__label-col" />
-              {section.columns
-                ? section.columns.map(c => (
-                    <th key={c} scope="col">
-                      {c}
-                    </th>
-                  ))
-                : <th scope="col">Value</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {section.rows.map((row: ValueRow) => (
-              <tr key={row.label}>
-                {/* Unit rides with the label rather than in a trailing column — on a
-                    wide multi-column section a far-right unit column scrolls out of view. */}
-                <th scope="row" className="sheet-table__label-col">
-                  {row.label}
-                  {row.unit ? <span className="sheet-table__unit"> ({row.unit})</span> : null}
-                  {row.note ? <span className="sheet-table__note">{row.note}</span> : null}
-                </th>
-                {Array.from({ length: columnCount }, (_, i) => (
-                  <td key={i} className="sheet-table__value">
-                    {formatValue(row.values[i], row.precision)}
-                  </td>
-                ))}
+      {section.rows.length > 0 ? (
+        <div className="sheet-section__scroll">
+          <table className="sheet-table">
+            <thead>
+              <tr>
+                {/* First column holds row labels, so its header stays blank. */}
+                <th scope="col" className="sheet-table__label-col" />
+                {section.columns
+                  ? section.columns.map(c => (
+                      <th key={c} scope="col">
+                        {c}
+                      </th>
+                    ))
+                  : <th scope="col">Value</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {section.rows.map((row: ValueRow) => (
+                <tr key={row.label}>
+                  {/* Unit rides with the label rather than in a trailing column — on a
+                      wide multi-column section a far-right unit column scrolls out of view. */}
+                  <th scope="row" className="sheet-table__label-col">
+                    {row.label}
+                    {row.unit ? <span className="sheet-table__unit"> ({row.unit})</span> : null}
+                    {row.note ? <span className="sheet-table__note">{row.note}</span> : null}
+                  </th>
+                  {Array.from({ length: columnCount }, (_, i) => (
+                    <td key={i} className="sheet-table__value">
+                      {formatValue(row.values[i], row.precision)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -76,6 +78,7 @@ function SectionTable({ section }: { section: SheetSection }) {
 export function SheetPage({ spec, processModel, state, onChange, isStale }: Props) {
   const sections = spec.build(processModel);
   const inputSpecs = spec.inputCells.map(findInputSpec).filter(s => s !== undefined);
+  const hasComputedValues = sections.some(section => section.rows.length > 0);
 
   return (
     <article className="sheet-page">
@@ -107,8 +110,8 @@ export function SheetPage({ spec, processModel, state, onChange, isStale }: Prop
       ) : null}
 
       <section
-        className={`sheet-page__values ${isStale ? 'is-stale' : ''}`}
-        aria-label={`Computed values for ${spec.title}`}
+        className={`sheet-page__values ${isStale && hasComputedValues ? 'is-stale' : ''}`}
+        aria-label={`${hasComputedValues ? 'Computed values' : 'Reference information'} for ${spec.title}`}
       >
         {sections.map(section => (
           <SectionTable key={section.title} section={section} />

@@ -9,11 +9,6 @@
 
 /* --- Header bar --------------------------------------------------------- */
 .app__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 24px;
   border-bottom: 1px solid var(--border);
   border-top: 4px solid var(--brand);
   position: sticky;
@@ -33,8 +28,10 @@
 .app__brand {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 24px;
   min-width: 0;
+  padding: 16px 24px;
 }
 
 .app__tabs {
@@ -65,19 +62,53 @@
   color: var(--text-h);
 }
 
-.app__header-actions,
-.scenario-controls {
+.app__header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  padding: 10px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--code-bg);
+}
+
+.app__toolbar-label,
+.app__workspace-label,
+.app__process-range {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.app__toolbar-label {
+  font-weight: 600;
+}
+
+.app__workspace-label,
+.app__process-link {
+  margin-left: auto;
 }
 
 .scenario-controls {
   display: grid;
   grid-template-columns: max-content max-content;
   gap: 6px 10px;
+}
+
+.scenario-controls .app__process-btn {
+  background: var(--bg);
+  border-color: var(--border);
+  font-size: 14px;
+}
+
+.app__process-btn.app__process-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.app__process-link:hover .app__process-range {
+  color: inherit;
 }
 
 .app__process-btn,
@@ -342,23 +373,6 @@ button:focus-visible {
   line-height: 1.65;
 }
 
-@media (max-width: 1100px) {
-  .app__header {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .app__brand {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .app__header-actions {
-    width: 100%;
-  }
-
-}
-
 @media (max-width: 800px) {
   .about {
     padding: 28px 24px 52px;
@@ -379,12 +393,33 @@ button:focus-visible {
 
 @media (max-width: 520px) {
   .app__header {
+    position: static;
+  }
+
+  .app__brand,
+  .app__header-actions {
     padding-inline: 16px;
   }
 
   .app__brand {
     gap: 12px;
     flex-wrap: wrap;
+  }
+
+  .app__tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .app__toolbar-label {
+    display: none;
+  }
+
+  .app__process-link,
+  .app__workspace-label {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
   }
 
   .scenario-controls {

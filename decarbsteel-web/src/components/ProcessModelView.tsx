@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { InputState, InputValue } from '../types/inputs';
 import type { ProcessModel } from '../engine';
-import { SHEET_GROUP_ORDER, SHEET_REGISTRY, findSheet, sheetsInGroup } from '../processModel/sheetRegistry';
+import { SHEET_GROUP_ORDER, findSheet, sheetsInGroup } from '../processModel/sheetRegistry';
 import { SheetPage } from './SheetPage';
 
 interface Props {
@@ -15,19 +15,20 @@ interface Props {
 
 /**
  * Full-page drill-down into the 14 source sheets, replacing the main input /
- * results page while open. Left rail navigates 13 sheet pages grouped into the
- * four stages of the model (sheet 14 is a shared enthalpy lookup, not a stage —
- * see sheetRegistry.ts); the right pane shows one sheet at a time.
+ * results page while open. The left rail follows workbook order across four
+ * groups, including a read-only reference page for sheet 14. The right pane
+ * shows one sheet at a time.
  *
  * Values shown are a snapshot from the last calculation, not live: editing an
  * input here marks the results stale (same as editing it on the main page) and
  * the user re-runs from there.
  */
 export function ProcessModelView({ processModel, state, onChange, isStale, onBack }: Props) {
-  const [selectedId, setSelectedId] = useState<string>(SHEET_REGISTRY[0].id);
+  const firstSheet = sheetsInGroup(SHEET_GROUP_ORDER[0])[0];
+  const [selectedId, setSelectedId] = useState<string>(firstSheet.id);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  const selected = findSheet(selectedId) ?? SHEET_REGISTRY[0];
+  const selected = findSheet(selectedId) ?? firstSheet;
 
   return (
     <div className={`process-model ${sidebarOpen ? '' : 'process-model--collapsed'}`}>
