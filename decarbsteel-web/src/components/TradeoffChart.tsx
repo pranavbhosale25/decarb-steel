@@ -95,7 +95,7 @@ export function TradeoffChart({ pathways }: Props) {
     <div className="chart-card">
       <h3 className="chart-card__title">Cost vs CO₂ by pathway</h3>
       <p className="chart-card__subtitle">
-        Lower and further left is better. Labelled: the frontier (nothing beats them on both cost and emissions at
+        Both axes include zero. Lower and further left is better. Labelled: the frontier (nothing beats them on both cost and emissions at
         once), plus the lowest-emission option in each route.
       </p>
       <ResponsiveContainer width="100%" height={460}>
@@ -108,7 +108,7 @@ export function TradeoffChart({ pathways }: Props) {
             tickFormatter={(v: number) => USD.format(v)}
             stroke="var(--chart-axis)"
             tick={{ fill: 'var(--text)', fontSize: 12 }}
-            domain={['dataMin - 20', 'dataMax + 20']}
+            domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max) + 20]}
           >
             <Label value="Production cost ($/tLS)" position="insideBottom" offset={-28} fill="var(--text)" fontSize={13} />
           </XAxis>
@@ -119,7 +119,7 @@ export function TradeoffChart({ pathways }: Props) {
             tickFormatter={(v: number) => KG.format(v)}
             stroke="var(--chart-axis)"
             tick={{ fill: 'var(--text)', fontSize: 12 }}
-            domain={['dataMin - 100', 'dataMax + 100']}
+            domain={[(min: number) => Math.min(0, min), (max: number) => Math.max(0, max) + 100]}
             width={76}
           >
             <Label
