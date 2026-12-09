@@ -19,7 +19,7 @@ export function AboutPage() {
           Open tools for lower-carbon steelmaking
         </h1>
         <p className="about__lead">
-          decarbSTEEL—the Decarbonizing Steelmaking TechnoEconomic EvaLuation tool—is an
+          decarbSTEEL (the Decarbonizing Steelmaking TechnoEconomic EvaLuation tool) is an
           open-source, customizable model for comparing the production costs and carbon-dioxide
           emissions of current and emerging steelmaking pathways.
         </p>
@@ -35,6 +35,28 @@ export function AboutPage() {
             Read the CMU project story ↗
           </a>
         </div>
+      </section>
+
+      <section className="about__section about__privacy" aria-labelledby="privacy-title">
+        <p className="about__eyebrow">Privacy and scenario data</p>
+        <h2 id="privacy-title">Your scenario data stays in your browser</h2>
+        <p>
+          Calculations run locally in your browser. The decarbSTEEL application does not upload,
+          collect or store your scenario inputs, imported JSON file contents or calculated results
+          on the model team's servers. Exported scenario files are saved to your device;
+          you decide whether to share them with anyone else.
+        </p>
+        <p>
+          Input settings are not saved automatically when you close or refresh the page.
+          Use Export scenario to keep a copy of your assumptions.
+        </p>
+        <p className="about__privacy-hosting">
+          This statement covers model and scenario data. Website hosting and security are
+          provided by Cloudflare and are subject to its{' '}
+          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">
+            privacy policy
+          </a>.
+        </p>
       </section>
 
       <section className="about__section" aria-labelledby="project-team-title">

@@ -103,4 +103,4 @@ git switch --detach c24fe43
 git switch feature/configurable-ccs
 ```
 
-GitHub `main` still contains only the license. The feature branch and commits are local until explicitly pushed. The live Cloudflare site is unchanged.
+The comparison baseline is commit `c24fe43`, which imports the original local project. Pushing source to GitHub and publishing to Cloudflare are separate steps; a local run does not update the hosted site.

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import './App.css';
 import type { InputState, InputValue } from './types/inputs';
 import { buildDefaultState } from './inputs/defaultState';
@@ -26,6 +26,10 @@ function App() {
   const [calculatedFrom, setCalculatedFrom] = useState<InputState | null>(null);
   const [view, setView] = useState<View>('main');
   const [calculationError, setCalculationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [view]);
 
   const handleChange = useCallback((cell: string, value: InputValue) => {
     setState(prev => ({ ...prev, [cell]: value }));
@@ -217,7 +221,10 @@ function AppHeader({ activeView, onModel, onSources, onAbout, children }: AppHea
   return (
     <header className="app__header">
       <div className="app__brand">
-        <span className="app__title">decarbSTEEL</span>
+        <div className="app__wordmark">
+          <span className="app__title">decarbSTEEL</span>
+          <span className="app__institution">Carnegie Mellon University</span>
+        </div>
         <nav className="app__tabs" aria-label="Primary navigation">
           <button
             type="button"

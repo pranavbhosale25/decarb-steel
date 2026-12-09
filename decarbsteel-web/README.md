@@ -13,6 +13,9 @@ CCS development branch: see [changes and local run instructions](docs/ccs-branch
 - Cost, emissions, and tradeoff charts
 - Process-model views for the source workbook sheets
 - Scenario import and export
+- Built-in guide to saving, sharing and restoring scenario files
+- CMU core colors, with light and dark themes and distinct chart marker shapes
+- About-page explanation of browser-local scenario processing and hosting privacy
 - Input assumptions, sources, and Excel cell references
 - Sources and project-team pages
 - Fidelity tests against validated Excel workbook outputs
