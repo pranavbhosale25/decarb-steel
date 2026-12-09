@@ -4,7 +4,7 @@
 
 - Added a How to Use tab beside About. It explains Base and Advanced inputs, calculating and reviewing results, saving/sharing JSON scenarios, restoring inputs, import warnings, model-version compatibility and saving before closing or refreshing the page. The earlier help link and dialog beside Import/Export have been removed.
 - Applied Carnegie Red, Black, White, Iron Gray and Steel Gray to the interface, replacing the purple accents and warm off-white surfaces. Retained automatic light/dark themes, with white link text on dark surfaces for contrast and Carnegie Red for the primary action and controls.
-- Updated chart colors and added circle, triangle and square markers for the three route families, with matching legend symbols. Route identity does not depend on color alone.
+- Emissions bars use warm orange for Scope 1 (direct), blue for Scope 2 (purchased energy), and teal for Scope 3 (upstream), with descriptive legend and tooltip labels. Production costs use an independent steel-blue color. Lighter shades support dark mode. The scatter plot retains its route colors and distinct circle, triangle and square markers.
 - Replaced the starter favicon with a red-and-white steel-section icon and updated the page title and description.
 - Added a prominent About section explaining that scenario inputs, imported JSON contents and calculated results are processed in the browser and not uploaded to the model team. Exported files are downloaded to the user's device for voluntary sharing.
 - Switching views now starts at the top, so opening About from a long results page shows its introduction and privacy information.
@@ -13,6 +13,8 @@
 ## Sources and decisions
 
 CMU palette values follow the [official CMU Colors guidance](https://brand.cmu.edu/visual-identity/colors): Carnegie Red `#C41230`, Black `#000000`, Iron Gray `#6D6E71`, Steel Gray `#E0E0E0` and White `#FFFFFF`. Neutral surface shades support the core palette. The software icon is not an official CMU logo.
+
+The emissions and production-cost charts intentionally use a separate data palette, rather than the UI brand colors. Scope 1/2/3 retain a fixed color and stacking order across pathways, and the legend and tooltips identify their meanings. The cost chart has its own color token so it does not inherit the Scope 1 color. This mapping is a presentation choice, not an emissions-accounting standard or an indication that one scope is inherently better than another.
 
 The privacy wording follows the application implementation: calculation functions run locally; imports use the browser File API; exports create a local JSON Blob. It describes scenario data rather than making a broader claim about all website traffic.
 

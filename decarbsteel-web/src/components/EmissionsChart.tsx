@@ -95,9 +95,9 @@ export function EmissionsChart({ pathways }: Props) {
             // text with the series colour unless told otherwise.
             formatter={(value: string) => <span style={{ color: 'var(--text)' }}>{value}</span>}
           />
-          <Bar dataKey="Scope1" stackId="emissions" fill="var(--series-1)" stroke="var(--bg)" strokeWidth={1} />
-          <Bar dataKey="Scope2" stackId="emissions" fill="var(--series-2)" stroke="var(--bg)" strokeWidth={1} />
-          <Bar dataKey="Scope3" stackId="emissions" fill="var(--series-3)" stroke="var(--bg)" strokeWidth={1} radius={[0, 4, 4, 0]} />
+          <Bar dataKey="Scope1" name="Scope 1: Direct" stackId="emissions" fill="var(--series-1)" stroke="var(--bg)" strokeWidth={1} />
+          <Bar dataKey="Scope2" name="Scope 2: Purchased energy" stackId="emissions" fill="var(--series-2)" stroke="var(--bg)" strokeWidth={1} />
+          <Bar dataKey="Scope3" name="Scope 3: Upstream" stackId="emissions" fill="var(--series-3)" stroke="var(--bg)" strokeWidth={1} radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

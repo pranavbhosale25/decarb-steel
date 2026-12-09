@@ -24,10 +24,12 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-  /* Core brand colors, in a fixed scope order. Scatter routes also use distinct shapes. */
-  --series-1: #c41230;
-  --series-2: #6d6e71;
-  --series-3: #000000;
+  /* Scope colors stay consistent in bars, legends and tooltips.
+     Direct emissions: warm orange; purchased energy: blue; upstream: teal. */
+  --series-1: #c67928;
+  --series-2: #3f7cac;
+  --series-3: #298779;
+  --cost-bar: #4c78a8;
   --chart-grid: #e0e0e0;
   --chart-axis: #6d6e71;
   --route-1: #c41230;
@@ -68,7 +70,10 @@
     --warn-bg: #2e2717;
     --warn-border: #5e4d23;
 
-    --series-3: #e0e0e0;
+    --series-1: #e8a45b;
+    --series-2: #79acd3;
+    --series-3: #67baaa;
+    --cost-bar: #7ea5cb;
     --chart-grid: #454545;
     --chart-axis: #6d6e71;
     --route-3: #e0e0e0;

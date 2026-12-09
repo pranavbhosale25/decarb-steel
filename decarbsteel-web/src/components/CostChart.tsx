@@ -61,7 +61,7 @@ export function CostChart({ pathways }: Props) {
               );
             }}
           />
-          <Bar dataKey="cost" fill="var(--series-1)" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="cost" fill="var(--cost-bar)" radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
