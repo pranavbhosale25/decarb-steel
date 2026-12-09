@@ -11,6 +11,9 @@ Live site: [decarb-steel-web.pages.dev](https://decarb-steel-web.pages.dev/)
 - Cost, emissions, and tradeoff charts
 - Process-model views for the source workbook sheets
 - Scenario import and export
+- Built-in guide to saving, sharing and restoring scenario files
+- CMU core colors, with light and dark themes and distinct chart marker shapes
+- About-page explanation of browser-local scenario processing and hosting privacy
 - Input assumptions, sources, and Excel cell references
 - Sources and project-team pages
 - Fidelity tests against validated Excel workbook outputs
@@ -62,10 +65,10 @@ Log in once, build the application, and upload the generated `dist` directory:
 ```bash
 npx wrangler login
 npm run build
-npx wrangler pages deploy dist --project-name=decarb-steel-web --branch=main
+npx wrangler pages deploy dist --project-name=decarb-steel-web --branch=production
 ```
 
-The `main` branch must match the production branch configured for the Pages project. If the production branch has a different name, replace `main` in the command.
+GitHub `main` contains the release source. This existing Pages project's production environment uses the branch label `production`, so the direct-upload command above publishes the build to the live site. Using `--branch=main` with the current Pages configuration creates a preview instead.
 
 ### Git-integrated deployment
 

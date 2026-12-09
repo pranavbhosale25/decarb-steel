@@ -15,21 +15,16 @@ const USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
 const KG = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 /**
- * Ironmaking route — the categorical dimension this chart colours by.
- *
- * Exactly three families, and that is a hard constraint rather than a modelling
- * choice: a scatter puts every series adjacent to every other, so it is graded
- * on the all-pairs colour gate, and the reference palette only validates its
- * first three slots under that gate (see index.css --route-*). A fourth family
- * would have to fold into "Other" or become a facet.
+ * Ironmaking route, identified by both a core CMU color and a distinct shape.
+ * Shapes and legend labels preserve route identity without relying on color alone.
  *
  * The split is also the model's primary decarbonisation lever: keep the blast
  * furnace, replace it with direct reduction, or melt scrap.
  */
 const ROUTES = [
-  { key: 'bf', label: 'Blast furnace', color: 'var(--route-1)' },
-  { key: 'dri', label: 'Direct reduction', color: 'var(--route-2)' },
-  { key: 'scrap', label: 'Scrap & pig iron', color: 'var(--route-3)' },
+  { key: 'bf', label: 'Blast furnace', color: 'var(--route-1)', shape: 'circle' },
+  { key: 'dri', label: 'Direct reduction', color: 'var(--route-2)', shape: 'triangle' },
+  { key: 'scrap', label: 'Scrap & pig iron', color: 'var(--route-3)', shape: 'square' },
 ] as const;
 
 type RouteKey = (typeof ROUTES)[number]['key'];
@@ -164,7 +159,7 @@ export function TradeoffChart({ pathways }: Props) {
             formatter={(value: string) => <span style={{ color: 'var(--text)' }}>{value}</span>}
           />
           {byRoute.map(r => (
-            <Scatter key={r.key} name={r.label} data={r.data} fill={r.color} stroke="var(--bg)" strokeWidth={2}>
+            <Scatter key={r.key} name={r.label} data={r.data} fill={r.color} shape={r.shape} legendType={r.shape} stroke="var(--bg)" strokeWidth={2}>
               <LabelList
                 dataKey="frontierLabel"
                 position="right"

@@ -1,13 +1,16 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
+  /* CMU core palette: https://brand.cmu.edu/visual-identity/colors */
+  --brand: #c41230;
+  --text: #6d6e71;
+  --text-h: #000000;
+  --bg: #ffffff;
+  --border: #e0e0e0;
+  --input-border: #6d6e71;
+  --code-bg: #f5f5f5;
+  --accent: #c41230;
+  --accent-bg: rgba(196, 18, 48, 0.06);
+  --accent-border: #c41230;
+  --social-bg: #f5f5f5;
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
@@ -21,21 +24,15 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-  /* Chart categorical palette (fixed order — see dataviz skill). Slot 1 doubles
-     as the single-series color for the cost chart. */
-  --series-1: #2a78d6; /* blue — Scope 1 / cost */
-  --series-2: #1baf7a; /* aqua — Scope 2 */
-  --series-3: #eda100; /* yellow — Scope 3 */
-  --chart-grid: #e1e0d9;
-  --chart-axis: #c3c2b7;
-
-  /* Ironmaking-route categorical slots for the cost/emissions scatter. Scatter
-     is an all-pairs form, where the reference palette only validates its first
-     three slots — hence exactly three route families, never more. Validated
-     all-pairs in both modes (worst CVD ΔE 9.2 light / 9.4 dark). */
-  --route-1: #2a78d6; /* blue   — blast-furnace routes */
-  --route-2: #eb6834; /* orange — direct-reduction routes */
-  --route-3: #1baf7a; /* aqua   — scrap & pig iron */
+  /* Core brand colors, in a fixed scope order. Scatter routes also use distinct shapes. */
+  --series-1: #c41230;
+  --series-2: #6d6e71;
+  --series-3: #000000;
+  --chart-grid: #e0e0e0;
+  --chart-axis: #6d6e71;
+  --route-1: #c41230;
+  --route-2: #6d6e71;
+  --route-3: #000000;
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
@@ -54,15 +51,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
+    --text: #e0e0e0;
+    --text-h: #ffffff;
+    --bg: #151515;
+    --border: #454545;
+    --input-border: #6d6e71;
+    --code-bg: #242424;
+    --accent: #ffffff;
+    --accent-bg: rgba(196, 18, 48, 0.18);
+    --accent-border: #c41230;
+    --social-bg: #242424;
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 
@@ -70,16 +68,10 @@
     --warn-bg: #2e2717;
     --warn-border: #5e4d23;
 
-    --series-1: #3987e5;
-    --series-2: #199e70;
-    --series-3: #c98500;
-    --chart-grid: #2c2c2a;
-    --chart-axis: #383835;
-
-    /* Same three hues re-stepped for the dark surface, not an automatic flip. */
-    --route-1: #3987e5;
-    --route-2: #d95926;
-    --route-3: #199e70;
+    --series-3: #e0e0e0;
+    --chart-grid: #454545;
+    --chart-axis: #6d6e71;
+    --route-3: #e0e0e0;
   }
 
   #social .button-icon {
