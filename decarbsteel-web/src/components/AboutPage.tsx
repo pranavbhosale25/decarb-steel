@@ -50,13 +50,6 @@ export function AboutPage() {
           Input settings are not saved automatically when you close or refresh the page.
           Use Export scenario to keep a copy of your assumptions.
         </p>
-        <p className="about__privacy-hosting">
-          This statement covers model and scenario data. Website hosting and security are
-          provided by Cloudflare and are subject to its{' '}
-          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">
-            privacy policy
-          </a>.
-        </p>
       </section>
 
       <section className="about__section" aria-labelledby="project-team-title">

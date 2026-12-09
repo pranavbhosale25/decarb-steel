@@ -14,10 +14,11 @@ import { TradeoffChart } from './components/TradeoffChart';
 import { ProcessModelView } from './components/ProcessModelView';
 import { AboutPage } from './components/AboutPage';
 import { SourcesPage } from './components/SourcesPage';
+import { HowToUsePage } from './components/HowToUsePage';
 import { selectDisplayPathways } from './components/selectDisplayPathways';
 import { calculate, resolveInputs, type EngineResults } from './engine';
 
-type View = 'main' | 'process' | 'sources' | 'about';
+type View = 'main' | 'process' | 'sources' | 'about' | 'how-to-use';
 
 function App() {
   const [state, setState] = useState<InputState>(buildDefaultState);
@@ -77,6 +78,7 @@ function App() {
           onModel={() => setView('main')}
           onSources={() => setView('sources')}
           onAbout={() => setView('about')}
+          onHowToUse={() => setView('how-to-use')}
         >
           <ScenarioControls state={state} onImport={handleImport} />
         </AppHeader>
@@ -99,6 +101,7 @@ function App() {
           onModel={() => setView('main')}
           onSources={() => setView('sources')}
           onAbout={() => setView('about')}
+          onHowToUse={() => setView('how-to-use')}
         />
         <SourcesPage />
       </div>
@@ -113,8 +116,24 @@ function App() {
           onModel={() => setView('main')}
           onSources={() => setView('sources')}
           onAbout={() => setView('about')}
+          onHowToUse={() => setView('how-to-use')}
         />
         <AboutPage />
+      </div>
+    );
+  }
+
+  if (view === 'how-to-use') {
+    return (
+      <div className="app">
+        <AppHeader
+          activeView="how-to-use"
+          onModel={() => setView('main')}
+          onSources={() => setView('sources')}
+          onAbout={() => setView('about')}
+          onHowToUse={() => setView('how-to-use')}
+        />
+        <HowToUsePage />
       </div>
     );
   }
@@ -126,6 +145,7 @@ function App() {
         onModel={() => setView('main')}
         onSources={() => setView('sources')}
         onAbout={() => setView('about')}
+        onHowToUse={() => setView('how-to-use')}
       >
         <>
           <ScenarioControls state={state} onImport={handleImport} />
@@ -203,21 +223,19 @@ function App() {
 }
 
 interface AppHeaderProps {
-  readonly activeView: 'main' | 'sources' | 'about';
+  readonly activeView: 'main' | 'sources' | 'about' | 'how-to-use';
   readonly onModel: () => void;
   readonly onSources: () => void;
   readonly onAbout: () => void;
+  readonly onHowToUse: () => void;
   readonly children?: ReactNode;
 }
 
-function AppHeader({ activeView, onModel, onSources, onAbout, children }: AppHeaderProps) {
+function AppHeader({ activeView, onModel, onSources, onAbout, onHowToUse, children }: AppHeaderProps) {
   return (
     <header className="app__header">
       <div className="app__brand">
-        <div className="app__wordmark">
-          <span className="app__title">decarbSTEEL</span>
-          <span className="app__institution">Carnegie Mellon University</span>
-        </div>
+        <span className="app__title">decarbSTEEL</span>
         <nav className="app__tabs" aria-label="Primary navigation">
           <button
             type="button"
@@ -242,6 +260,14 @@ function AppHeader({ activeView, onModel, onSources, onAbout, children }: AppHea
             onClick={onAbout}
           >
             About
+          </button>
+          <button
+            type="button"
+            className={`app__tab ${activeView === 'how-to-use' ? 'app__tab--active' : ''}`}
+            aria-current={activeView === 'how-to-use' ? 'page' : undefined}
+            onClick={onHowToUse}
+          >
+            How to Use
           </button>
         </nav>
       </div>
