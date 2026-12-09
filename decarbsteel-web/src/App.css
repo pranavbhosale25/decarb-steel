@@ -90,7 +90,8 @@
 
 .scenario-controls {
   display: grid;
-  grid-template-columns: max-content max-content;
+  grid-template-columns: max-content max-content 24px;
+  align-items: center;
   gap: 6px 10px;
 }
 
@@ -424,7 +425,7 @@ button:focus-visible {
 
   .scenario-controls {
     width: 100%;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px;
   }
 
   .app__process-btn {

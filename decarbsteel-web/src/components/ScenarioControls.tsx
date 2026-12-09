@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import type { InputState } from '../types/inputs';
+import { InfoTip } from './InfoTip';
 import {
   serializeScenario,
   parseScenario,
@@ -65,6 +66,10 @@ export function ScenarioControls({ state, onImport }: Props) {
       <button type="button" className="app__process-btn" onClick={handleExport}>
         Export scenario
       </button>
+      <InfoTip
+        label="About importing and exporting scenarios"
+        text="Export scenario saves your current Base and Advanced input values as a JSON file. Import scenario loads values from a previously saved scenario file, including one shared with you. Select View results or Recalculate to run the model with those values. Scenario files contain input values, not calculated results."
+      />
       <input
         ref={fileInputRef}
         type="file"

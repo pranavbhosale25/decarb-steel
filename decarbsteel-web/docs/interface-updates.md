@@ -10,6 +10,7 @@
 - Switching views now starts at the top, so opening About from a long results page shows its introduction and privacy information.
 - Removed the university subtitle beneath the application name and the About-page Cloudflare hosting/privacy-policy paragraph at the user's request. The scenario-data privacy explanation remains.
 - Separated the header into a brand and navigation row and a model tools row. Model, Sources, About and How to Use stay together; Import/Export are grouped under Scenario, with a distinct Process model entry on the right. On narrow screens, the controls stack and the header scrolls with the page to preserve space for inputs.
+- Added a small information tooltip beside Import/Export in both model views. It explains that JSON files save input values, that saved or shared scenarios can be imported, and that results must be calculated after loading them. It uses the existing tooltip component with hover, keyboard focus and touch support.
 - Ordered the process navigation to match the workbook: Cost & Emissions (1–5), Production Cost (6), Hydrogen Supply (7–8), then Mass & Energy Balances (9–14). Opening the process model starts with sheet 1.
 - Added sheet 14, Enthalpy Calculations, as an explanatory reference page with no editable controls. It describes the thermodynamic data and calculations used by sheets 11 and 12 and directs scenario changes to Base inputs, Advanced inputs or the relevant process sheet. Empty reference sections do not render numerical tables or receive stale-value dimming.
 
