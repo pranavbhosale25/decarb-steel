@@ -39,6 +39,10 @@ results.to_json("results.json")
 results.to_csv("metrics.csv")
 ```
 
+### Workbook-compatible calculations
+
+This edition preserves the pre-correction engine, including documented workbook errors and port limitations. It has no calculation-mode input or corrected formulas. See [Workbook compatibility](../WORKBOOK_COMPATIBILITY.md) for the baseline and validation boundaries.
+
 A default run is simply `run()`. Direct overrides work too: `calculate({"B6": 100, "B41": 0.92})`. Results include immutable pathways/processes, diagnostics, exact inputs, source hashes, and a replay fingerprint. All pathway costs are USD/t liquid steel; emissions are kg CO2/t liquid steel.
 
 Run the examples:
@@ -81,7 +85,7 @@ Tests compare 2,385 published Excel metrics at the original 0.5% tolerance, plus
 
 ## Structure and scope
 
-`models.py`, `inputs.py`, and `scenarios.py` define configuration; `sheets/` and private orchestration implement calculations; `results.py`, `metadata.py`, and `diagnostics.py` expose results; `analysis/` and `adapters/` support studies and interchange. See [the updated plan](plan.md).
+`models.py`, `inputs.py`, and `scenarios.py` define configuration; `sheets/` and private orchestration implement calculations; `results.py`, `metadata.py`, and `diagnostics.py` expose results; `analysis/` and `adapters/` support studies and interchange. See [implementation decisions](docs/decisions.md) and [coverage](docs/coverage.md).
 
 This ports the whole existing engine, not every unused Excel formula. Global sensitivity, custom ore chemistry, route-specific metallization/shaft-energy improvements, and new ESF heat-loss assumptions remain separate model-development work.
 

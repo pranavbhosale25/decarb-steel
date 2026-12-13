@@ -7,4 +7,4 @@
 - [Known issues](known_issues.md): inherited workbook findings, newly identified TypeScript limitations, and correction policy.
 - [Verification record](verification.md): actual checks, tolerances, environments, and limitations.
 - [Attribution and release notes](attribution.md): model citation, provenance, and publication prerequisites.
-- [Project plan](../plan.md): implementation progress and remaining release/model extensions.
+- [Workbook compatibility](../../WORKBOOK_COMPATIBILITY.md): pre-correction baseline, branch scope, and verification limits.

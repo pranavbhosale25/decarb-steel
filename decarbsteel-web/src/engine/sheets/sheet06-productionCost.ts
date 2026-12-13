@@ -169,8 +169,7 @@ function computeConfigs(sizing: ProductionCostSizing, rate: ProcessRates): Recor
   const labor = (process: keyof typeof WAGE_RATE, quantity: number) => WAGE_RATE[process] * quantity;
 
   const hm = sizing.bofHotMetalMassTonsPerTls;
-  const grades = ['bfGrade', 'drGrade'] as const;
-  type Grade = (typeof grades)[number];
+  type Grade = 'bfGrade' | 'drGrade';
 
   // --- BF-BOF family (rows 4-7) ---
   const bfBofCapex = capex('blastFurnace', hm) + capex('basicOxygenFurnace', 1);

@@ -1,4 +1,3 @@
-include plan.md
 recursive-include docs *.md
 recursive-include examples *.py *.json *.md
 recursive-include tools *.mjs *.py *.md

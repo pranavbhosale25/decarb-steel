@@ -10,3 +10,5 @@ dist/
 .coverage
 htmlcov/
 .DS_Store
+results/
+sensitivity.png
