@@ -12,7 +12,7 @@
   "decarbsteel-web/src/engine/processModel.ts": "7c65b410c8db090d2eb5c458edba41fddb30a77c46ae6dca620f32d45031ec89",
   "decarbsteel-web/src/engine/resolveInputs.ts": "82c108f1fb73c4077c4b66615e7b0d96a4dc44cfc8881663da6f43b256d79d70",
   "decarbsteel-web/src/engine/sheets/materialsCostHelper.ts": "746d2383e4e6dfacad6c683a78205f1b10e12a96d1289e257a546d71a48e674a",
-  "decarbsteel-web/src/engine/sheets/sheet01-blastFurnace.ts": "021fecfd0354ff81e82b90451fea50f66b1b81c469cf560a409838769c2abb25",
+  "decarbsteel-web/src/engine/sheets/sheet01-blastFurnace.ts": "c820c1d049540ba7e3e36a111a4454653fb507b49f65ae8dba371f7fa657c797",
   "decarbsteel-web/src/engine/sheets/sheet02-directReduction.ts": "48d713be31fbd50b5c0cf8e47186bcec0dbab22e2dbb2d2dcc97d5d587c20640",
   "decarbsteel-web/src/engine/sheets/sheet03-esf.ts": "13aebc10e2c5c63269e97dcde34ec8022651ce1c3f33d50188ba9c49912d60dd",
   "decarbsteel-web/src/engine/sheets/sheet04-bof.ts": "f10d48809a72570ac7c4a47582759033ac7749f3f819bbd8a7334d391af790df",

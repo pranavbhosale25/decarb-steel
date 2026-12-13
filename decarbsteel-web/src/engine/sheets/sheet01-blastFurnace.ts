@@ -18,7 +18,7 @@ import type { MaterialPrices } from '../constants/materialPrices.ts';
 import { MW } from '../constants/molecularWeights.ts';
 import { rollupMaterials, type MaterialRollup } from './materialsCostHelper.ts';
 
-export interface BfBlockResult extends MaterialRollup {}
+export type BfBlockResult = MaterialRollup;
 
 /** Rows 5-8 — NG/Coal/LumpOre/SinteredOre, identical across all 6 blocks. */
 function fixedBurdenRows(p: MaterialPrices) {

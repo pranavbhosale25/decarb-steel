@@ -20,3 +20,9 @@ htmlcov/
 *.log
 graphify-out/
 workshop/**/.presentation-build/
+workshop/**/screenshots/
+workshop/**/deck-preview.png
+workshop/**/presentation.md
+.ipynb_checkpoints/
+*.tsbuildinfo
+coverage/

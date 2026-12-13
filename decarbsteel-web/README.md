@@ -13,14 +13,14 @@ Live site: [decarb-steel-web.pages.dev](https://decarb-steel-web.pages.dev/)
 - Scenario import and export
 - How to Use tab explaining base/advanced inputs and scenario import/export
 - CMU core colors, with light and dark themes and distinct chart marker shapes
-- About-page explanation of browser-local scenario processing and hosting privacy
+- About-page explanation of browser-local scenario processing
 - Input assumptions, sources, and Excel cell references
 - Sources and project-team pages
-- Fidelity tests against validated Excel workbook outputs
+- Fidelity tests against Excel reference outputs and targeted regression tests for calculation corrections
 
 ## Requirements
 
-- Node.js
+- Node.js 24 or newer
 - npm
 
 ## Run locally
@@ -89,4 +89,8 @@ Hoffmann, Elina; Karplus, Valerie J.; Pistorius, P. Christiaan (2024). *decarbST
 
 Known source-workbook quirks, corrected web-port defects, and fidelity-test limitations are documented in [KNOWN_MODEL_ISSUES.md](KNOWN_MODEL_ISSUES.md).
 
-The *Calculation mode* input selects the original workbook formulas (default) or corrected formulas. Each correction, and each fix to the web port, is summarised in [FIXED_CALCULATIONS.md](../FIXED_CALCULATIONS.md).
+The *Calculation mode* input selects the original workbook formulas (default) or corrected formulas. Each correction, and each fix to the web port, is summarised in [FIXED_CALCULATIONS.md](../FIXED_CALCULATIONS.md). The hosted application may run a different release from the checked-out source.
+
+## Branding assets
+
+The interface uses [CMU's core colors](https://brand.cmu.edu/visual-identity/colors). The browser icon is an unmodified copy of the [CMU website favicon](https://www.cmu.edu/themes/custom/cmu_base/favicon.ico).

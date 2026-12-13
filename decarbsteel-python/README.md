@@ -41,7 +41,7 @@ results.to_csv("metrics.csv")
 
 ### Original or corrected formulas
 
-By default the library reproduces the Excel workbook exactly, including its known formula errors. To use the corrected formulas described in [FIXED_CALCULATIONS.md](../FIXED_CALCULATIONS.md), set the calculation mode:
+By default the library preserves the implemented Excel formulas, including documented workbook errors. To use the corrected formulas described in [FIXED_CALCULATIONS.md](../FIXED_CALCULATIONS.md), set the calculation mode:
 
 ```python
 from decarbsteel import ScenarioDefinition, calculate, run
@@ -90,11 +90,11 @@ python -m build
 
 For the development-only live TypeScript comparisons, install Node 24+ and the existing web dependencies with `npm ci --prefix ../decarbsteel-web`. Excel-harness tests require the repository's `spec/` directory. The installed library requires neither reference toolchain.
 
-Tests compare 2,385 published Excel metrics at the original 0.5% tolerance, plus all returned intermediate/result fields across 145 TypeScript scenarios at much tighter tolerance. API, validation, invariants, replay, immutability, and input-dependency regressions are also tested. See [verification record](docs/verification.md).
+Tests compare 2,385 published Excel metrics at the original 0.5% tolerance, plus all returned intermediate/result fields across 294 TypeScript scenarios covering both calculation modes at much tighter tolerance. API, validation, invariants, replay, immutability, and input-dependency regressions are also tested. See [verification record](docs/verification.md).
 
 ## Structure and scope
 
-`models.py`, `inputs.py`, and `scenarios.py` define configuration; `sheets/` and private orchestration implement calculations; `results.py`, `metadata.py`, and `diagnostics.py` expose results; `analysis/` and `adapters/` support studies and interchange. See [the updated plan](plan.md).
+`models.py`, `inputs.py`, and `scenarios.py` define configuration; `sheets/` and private orchestration implement calculations; `results.py`, `metadata.py`, and `diagnostics.py` expose results; `analysis/` and `adapters/` support studies and interchange. See [implementation decisions](docs/decisions.md) and [coverage](docs/coverage.md).
 
 This ports the whole existing engine, not every unused Excel formula. Global sensitivity, custom ore chemistry, route-specific metallization/shaft-energy improvements, and new ESF heat-loss assumptions remain separate model-development work.
 

@@ -89,7 +89,7 @@ PORT-001: all 18 equipment configurations use live sizing, not frozen default to
 
 ## Test boundaries
 
-The Excel harness uses 0.5% relative tolerance and an absolute error limit of 0.005 when the expected value is zero. Its nine scenarios do not exercise every control. Full-tree TypeScript comparison uses `rel=1e-12`, `abs=1e-9` across 145 scenarios. It detects porting drift, not errors shared by both implementations. Sheet 14 I303 underflow in the harness evaluator is compensated by the existing reference; the true coefficient is preserved in Python.
+The Excel harness uses 0.5% relative tolerance and an absolute error limit of 0.005 when the expected value is zero. Its nine scenarios do not exercise every control. Full-tree TypeScript comparison uses `rel=1e-12`, `abs=1e-9` across 294 scenarios covering both calculation modes. It detects porting drift, not errors shared by both implementations. Sheet 14 I303 underflow in the harness evaluator is compensated by the existing reference; the true coefficient is preserved in Python.
 
 Only DRI fraction closure and BOF iron closure are reported as numerical balance checks. Other process energy/carbon balances are not independently certified. Invalid/singular inputs fail explicitly, but feasible industrial operation is not guaranteed just because a calculation is finite.
 

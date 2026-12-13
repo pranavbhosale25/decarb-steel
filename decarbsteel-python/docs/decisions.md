@@ -26,7 +26,7 @@ Use Python binary64 arithmetic without rounding outputs. JavaScript `Math.round`
 
 ## 5. Input names, defaults, and provenance
 
-Use a single 94-control catalog extracted from the actual website definitions, not just the smaller TypeScript engine fallback input object. This includes 15 base controls, 79 advanced controls, and each source cell, unit, bound, option, tooltip, and engine binding. The baseline therefore matches the shipped website. `examples/scenarios/all_inputs.json` is the complete grouped template; `my_plant.json` is the sparse workflow the user requested.
+Use a single 95-control catalog extracted from the actual website definitions, not just the smaller TypeScript engine fallback input object. This includes 16 base controls, 79 advanced controls, and each source cell, unit, bound, option, tooltip, and engine binding. The baseline therefore matches the shipped website. `examples/scenarios/all_inputs.json` is the complete grouped template; `my_plant.json` is a sparse scenario example.
 
 Canonical names are snake_case and grouped by the source base/advanced sections. Workbook cell aliases remain accepted; `PC_` distinguishes production-cost sheet inputs. Three aliases from the earlier agreed example remain supported. Unknown names, duplicate aliases, explicit null, invalid selections, and nonfinite values are errors. Omission means baseline, not zero. Read-only source display cells can be retained unchanged for interchange, but changing them is an error.
 
@@ -62,6 +62,17 @@ Report DRI fraction closure for both grades and BOF iron closure, with explicit 
 
 Provide ordered batches, Cartesian grids with a run-count guard, and one-at-a-time Low/Mid/High studies. These repeatedly call the exact validated model; they are not optimization, Monte Carlo inference, or a new shaft-energy model. Matplotlib response plots and pandas tables are optional. Global SALib methods, IAMC exports, additional chart styles, custom pellet chemistry, route-specific metallization, independent CCS, and sourced ESF heat losses remain separate future work.
 
+## Design references
+
+The library's configuration and analysis interfaces were informed by the following projects. These are architectural references, rather than numerical validation sources. No code from these projects was incorporated.
+
+- [MPP Steel Model](https://github.com/missionpossiblepartnership/mpp-steel-model): pathway metadata and named operating scenarios.
+- [TRANSIENCE steel model](https://transience-eu-mfa.readthedocs.io/en/latest/steel.html) and [flodym](https://flodym.readthedocs.io/en/latest/): explicit process boundaries, units, and balance diagnostics.
+- [PyPSA](https://docs.pypsa.org/latest/user-guide/design/): separation of component definitions, parameters, and results.
+- [Calliope](https://calliope.readthedocs.io/en/v0.6.10/user/advanced_features.html#generating-scripts-to-run-a-model-many-times): named scenarios and configuration overrides.
+- [pyam](https://pyam-iamc.readthedocs.io/en/stable/data.html): tidy results with variable and unit columns.
+- [SALib](https://salib.readthedocs.io/en/latest/user_guide/basics.html): separation of sampling, model evaluation, and sensitivity analysis. Global sensitivity methods remain future work.
+
 ## 11. Licensing and publication
 
-Retain the model authors' attribution. No repository-wide redistribution license was found outside dependencies; describing the original tool as open source does not settle package/data redistribution terms. Do not invent an MIT license or publish to PyPI. Confirm permissions, citation details, and package-name availability before a public release. Building/installing the local package is supported.
+Retain the model authors' attribution and the repository's existing [license](../../LICENSE). Confirm workbook/data redistribution permissions, citation details, and package-name availability with the project owners before a public package release. Building and installing the local package is supported.

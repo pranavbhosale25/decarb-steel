@@ -14,11 +14,11 @@ import decarbsteel as d
 for module in pkgutil.walk_packages(d.__path__, d.__name__ + "."):
     importlib.import_module(module.name)
 assert not {"pandas", "matplotlib", "numpy", "SALib"}.intersection(sys.modules)
-assert len(d.input_specs()) == 94
+assert len(d.input_specs()) == 95
 r = d.run()
 assert len(r.pathways) == 53
 assert abs(r.get_pathway(4).metrics.production_cost_usd_per_tls - 443.90522106082665) < 1e-9
-assert len(json.loads(r.to_json())["metadata"]["resolved_inputs"]) == 94
+assert len(json.loads(r.to_json())["metadata"]["resolved_inputs"]) == 95
 scenario = d.parse_scenario(json.dumps(d.scenario_template()))
 assert d.run(scenario).pathways == r.pathways
 assert len(d.calculate({"B41": 0.92}).pathways) == 53

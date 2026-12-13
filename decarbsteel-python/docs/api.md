@@ -25,7 +25,7 @@ scenario = ScenarioDefinition(
 results = run(scenario)
 ```
 
-`default_inputs()` returns a fresh immutable complete baseline. `resolve_inputs(scenario_or_mapping)` applies the fixed baseline and validates every value. `scenario_template()` returns an ordinary editable dictionary containing all 94 inputs. Full paths, ranges, selections, cells, and units are available from `input_specs()`; see [input reference](inputs.md).
+`default_inputs()` returns a fresh immutable complete baseline. `resolve_inputs(scenario_or_mapping)` applies the fixed baseline and validates every value. `scenario_template()` returns an ordinary editable dictionary containing all 95 inputs. Full paths, ranges, selections, cells, and units are available from `input_specs()`; see [input reference](inputs.md).
 
 `ScenarioDefinition.with_overrides(id="other", overrides={...})` returns a new scenario, leaving the original unchanged. `calculate_many(iterable_of_scenarios)` returns a tuple of results in supplied order. A failing run raises an exception with context rather than being replaced by zero.
 
@@ -104,7 +104,7 @@ assert run(copy).pathways == run(scenario).pathways
 # load_scenario also recognizes website schema decarbsteel.scenario, version 1.
 ```
 
-Website documents can contain self-documenting `{label, unit, value}` entries or bare values. Python import deliberately rejects invalid/unknown data instead of reproducing the website's interactive clamping/skipping. All 94 resolved controls are exported, including unchanged read-only snapshots.
+Website documents can contain self-documenting `{label, unit, value}` entries or bare values. Python import deliberately rejects invalid/unknown data instead of reproducing the website's interactive clamping/skipping. All 95 resolved controls are exported, including unchanged read-only snapshots.
 
 ## Errors, logs, and provenance
 
